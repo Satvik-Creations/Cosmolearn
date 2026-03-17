@@ -1,0 +1,1756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Space Technology — Emerging Trends Study App</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Syne:wght@400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap');
+
+:root {
+  --bg: #020408;
+  --bg2: #05080f;
+  --bg3: #080d1a;
+  --surface: rgba(10,20,50,0.6);
+  --surface2: rgba(15,30,70,0.5);
+  --glass: rgba(20,40,90,0.35);
+  --border: rgba(80,140,255,0.15);
+  --border2: rgba(80,140,255,0.3);
+  --accent: #3a7fff;
+  --accent2: #7b4fff;
+  --accent3: #00d4ff;
+  --gold: #f5c842;
+  --green: #00e5a0;
+  --red: #ff4d6d;
+  --text: #e8eeff;
+  --text2: #9ab0d8;
+  --text3: #5a7ab0;
+  --glow: 0 0 30px rgba(58,127,255,0.3);
+  --glow2: 0 0 20px rgba(0,212,255,0.2);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Syne', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* STARFIELD */
+#stars-canvas {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 0; opacity: 0.6;
+}
+
+/* LAYOUT */
+#app { position: relative; z-index: 1; }
+
+/* HEADER */
+header {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(2,4,8,0.85);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 2rem;
+}
+
+.header-inner {
+  max-width: 1400px; margin: 0 auto;
+  display: flex; align-items: center; gap: 1.5rem;
+  height: 64px;
+}
+
+.logo {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1rem; font-weight: 700;
+  background: linear-gradient(135deg, var(--accent3), var(--accent), var(--accent2));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+  white-space: nowrap;
+  letter-spacing: 1px;
+}
+
+.logo span { font-size: 0.65rem; display: block; font-weight: 400; opacity: 0.7; letter-spacing: 3px; margin-top: -2px; }
+
+/* PROGRESS */
+.progress-wrap { flex: 1; max-width: 300px; }
+.progress-label { font-size: 0.65rem; color: var(--text3); font-family: 'JetBrains Mono', monospace; margin-bottom: 4px; display: flex; justify-content: space-between; }
+.progress-bar-bg { height: 4px; background: rgba(80,140,255,0.1); border-radius: 2px; overflow: hidden; }
+.progress-bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent3)); border-radius: 2px; transition: width 0.5s ease; }
+
+/* SEARCH */
+.search-wrap { position: relative; flex: 1; max-width: 320px; }
+.search-input {
+  width: 100%; padding: 0.5rem 1rem 0.5rem 2.5rem;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 8px; color: var(--text); font-family: 'Syne', sans-serif; font-size: 0.85rem;
+  outline: none; transition: all 0.3s;
+}
+.search-input:focus { border-color: var(--accent); box-shadow: var(--glow); }
+.search-icon { position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); color: var(--text3); font-size: 0.85rem; pointer-events: none; }
+
+/* NAV TABS */
+.nav-tabs { display: flex; gap: 0.25rem; margin-left: auto; }
+.nav-tab {
+  padding: 0.4rem 0.9rem; font-size: 0.75rem; font-weight: 600;
+  border: 1px solid transparent; border-radius: 6px;
+  cursor: pointer; transition: all 0.2s; background: none;
+  color: var(--text3); font-family: 'Syne', sans-serif; letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+.nav-tab:hover { color: var(--text); border-color: var(--border); }
+.nav-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); box-shadow: 0 0 15px rgba(58,127,255,0.4); }
+
+/* EXAM MODE */
+.exam-toggle {
+  padding: 0.4rem 1rem; font-size: 0.75rem; font-weight: 700;
+  border: 1px solid var(--gold); border-radius: 6px;
+  cursor: pointer; background: transparent; color: var(--gold);
+  font-family: 'Orbitron', sans-serif; letter-spacing: 1px;
+  transition: all 0.3s; white-space: nowrap;
+}
+.exam-toggle.on { background: var(--gold); color: #000; box-shadow: 0 0 20px rgba(245,200,66,0.5); }
+
+/* MAIN */
+main { max-width: 1400px; margin: 0 auto; padding: 2rem; }
+
+/* SECTION */
+.section { display: none; }
+.section.active { display: block; }
+
+/* SECTION HEADER */
+.section-header { margin-bottom: 2rem; }
+.section-title {
+  font-family: 'Orbitron', sans-serif; font-size: 1.5rem; font-weight: 700;
+  background: linear-gradient(135deg, #fff, var(--accent3));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  margin-bottom: 0.5rem;
+}
+.section-sub { color: var(--text3); font-size: 0.85rem; }
+
+/* TOPIC GROUPS */
+.topic-group { margin-bottom: 2.5rem; }
+.group-label {
+  font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; font-weight: 500;
+  color: var(--accent3); letter-spacing: 3px; text-transform: uppercase;
+  margin-bottom: 1rem; padding-bottom: 0.5rem;
+  border-bottom: 1px solid rgba(0,212,255,0.15);
+  display: flex; align-items: center; gap: 0.5rem;
+}
+.group-label::before { content: '//'; opacity: 0.5; }
+
+/* TOPIC CARDS GRID */
+.topics-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem;
+}
+
+/* TOPIC CARD */
+.topic-card {
+  background: var(--glass); border: 1px solid var(--border);
+  border-radius: 12px; padding: 1.25rem;
+  cursor: pointer; transition: all 0.3s;
+  position: relative; overflow: hidden;
+  backdrop-filter: blur(10px);
+}
+.topic-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  opacity: 0; transition: opacity 0.3s;
+}
+.topic-card:hover { border-color: var(--border2); transform: translateY(-3px); box-shadow: var(--glow), 0 10px 40px rgba(0,0,0,0.4); }
+.topic-card:hover::before { opacity: 1; }
+.topic-card.completed { border-color: rgba(0,229,160,0.3); }
+.topic-card.completed::before { background: linear-gradient(90deg, transparent, var(--green), transparent); opacity: 1; }
+.topic-card.bookmarked { border-color: rgba(245,200,66,0.3); }
+
+.card-header { display: flex; align-items: flex-start; gap: 0.75rem; margin-bottom: 0.75rem; }
+.card-icon { font-size: 1.5rem; line-height: 1; flex-shrink: 0; }
+.card-title { font-size: 0.95rem; font-weight: 600; color: var(--text); line-height: 1.3; }
+.card-subtitle { font-size: 0.75rem; color: var(--text3); margin-top: 0.2rem; }
+.card-tags { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.75rem; }
+.tag {
+  font-size: 0.6rem; font-family: 'JetBrains Mono', monospace;
+  padding: 0.2rem 0.5rem; border-radius: 4px;
+  background: rgba(58,127,255,0.1); color: var(--accent); border: 1px solid rgba(58,127,255,0.2);
+}
+.card-actions { display: flex; gap: 0.5rem; margin-top: 0.75rem; align-items: center; }
+.check-btn {
+  width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--border2);
+  background: transparent; cursor: pointer; transition: all 0.2s;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.65rem; color: transparent; flex-shrink: 0;
+}
+.check-btn.done { background: var(--green); border-color: var(--green); color: #000; }
+.bm-btn {
+  background: transparent; border: none; cursor: pointer;
+  font-size: 0.9rem; color: var(--text3); transition: all 0.2s; padding: 0;
+}
+.bm-btn.saved { color: var(--gold); }
+.card-label { font-size: 0.65rem; color: var(--text3); font-family: 'JetBrains Mono', monospace; margin-left: auto; }
+
+/* MODAL */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 1000;
+  background: rgba(0,0,0,0.75); backdrop-filter: blur(8px);
+  display: flex; align-items: center; justify-content: center; padding: 1.5rem;
+  opacity: 0; pointer-events: none; transition: opacity 0.3s;
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal {
+  background: linear-gradient(135deg, rgba(8,15,35,0.98), rgba(5,10,25,0.98));
+  border: 1px solid var(--border2);
+  border-radius: 16px; width: 100%; max-width: 720px;
+  max-height: 88vh; overflow-y: auto;
+  transform: translateY(20px) scale(0.97); transition: all 0.3s;
+  box-shadow: 0 30px 80px rgba(0,0,0,0.6), var(--glow);
+}
+.modal-overlay.open .modal { transform: translateY(0) scale(1); }
+
+.modal-header {
+  padding: 1.5rem 1.5rem 1rem;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: flex-start; gap: 1rem;
+  position: sticky; top: 0; background: rgba(8,15,35,0.95); backdrop-filter: blur(10px);
+  z-index: 1; border-radius: 16px 16px 0 0;
+}
+.modal-icon { font-size: 2rem; }
+.modal-title-wrap { flex: 1; }
+.modal-title { font-family: 'Orbitron', sans-serif; font-size: 1.1rem; color: var(--text); margin-bottom: 0.3rem; }
+.modal-subtitle { font-size: 0.75rem; color: var(--text3); font-family: 'JetBrains Mono', monospace; }
+.modal-close {
+  background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+  color: var(--text3); width: 32px; height: 32px; border-radius: 8px;
+  cursor: pointer; font-size: 1rem; transition: all 0.2s; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.modal-close:hover { background: rgba(255,80,80,0.2); color: var(--red); border-color: var(--red); }
+.modal-body { padding: 1.5rem; }
+
+.modal-section { margin-bottom: 1.5rem; }
+.modal-section-title {
+  font-size: 0.7rem; font-family: 'JetBrains Mono', monospace;
+  color: var(--accent3); letter-spacing: 2px; text-transform: uppercase;
+  margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.5rem;
+}
+.modal-section-title::before { content: '▶'; font-size: 0.5rem; }
+.modal-definition {
+  background: rgba(58,127,255,0.08); border-left: 3px solid var(--accent);
+  padding: 1rem 1.25rem; border-radius: 0 8px 8px 0;
+  font-size: 0.9rem; line-height: 1.7; color: var(--text2);
+}
+.modal-points { list-style: none; }
+.modal-points li {
+  padding: 0.4rem 0 0.4rem 1.25rem; font-size: 0.85rem; line-height: 1.6;
+  color: var(--text2); position: relative; border-bottom: 1px solid rgba(80,140,255,0.06);
+}
+.modal-points li::before { content: '→'; position: absolute; left: 0; color: var(--accent); }
+.modal-points li:last-child { border-bottom: none; }
+.keyword { color: var(--accent3); font-weight: 600; }
+.keyword2 { color: var(--gold); font-weight: 600; }
+.keyword3 { color: var(--green); font-weight: 600; }
+
+.exam-keywords { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.ek {
+  font-size: 0.7rem; font-family: 'JetBrains Mono', monospace;
+  padding: 0.3rem 0.7rem; border-radius: 20px;
+  background: rgba(0,212,255,0.1); color: var(--accent3);
+  border: 1px solid rgba(0,212,255,0.2);
+}
+
+/* TABLE */
+.data-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+.data-table th {
+  background: rgba(58,127,255,0.15); color: var(--accent3);
+  font-family: 'JetBrains Mono', monospace; font-size: 0.7rem;
+  padding: 0.6rem 0.75rem; text-align: left; letter-spacing: 1px;
+  border-bottom: 1px solid var(--border2);
+}
+.data-table td {
+  padding: 0.55rem 0.75rem; color: var(--text2);
+  border-bottom: 1px solid var(--border); vertical-align: top; line-height: 1.5;
+}
+.data-table tr:hover td { background: rgba(58,127,255,0.05); }
+
+/* FLASHCARDS */
+.flashcard-section { margin-bottom: 2.5rem; }
+.fc-topic-header {
+  display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;
+  cursor: pointer; padding: 0.5rem 0;
+}
+.fc-topic-title { font-size: 0.9rem; font-weight: 600; color: var(--text2); }
+.fc-count { font-size: 0.7rem; font-family: 'JetBrains Mono', monospace; color: var(--text3); margin-left: auto; }
+.fc-container { position: relative; }
+.fc-scene { width: 100%; perspective: 1000px; min-height: 180px; }
+.fc-card-inner {
+  width: 100%; min-height: 180px;
+  position: relative; transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.4,0,0.2,1);
+  cursor: pointer;
+}
+.fc-card-inner.flipped { transform: rotateY(180deg); }
+.fc-front, .fc-back {
+  position: absolute; inset: 0;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  border-radius: 12px; padding: 1.5rem;
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  text-align: center; border: 1px solid var(--border);
+  min-height: 180px;
+}
+.fc-front {
+  background: linear-gradient(135deg, rgba(15,30,70,0.9), rgba(8,15,40,0.9));
+}
+.fc-back {
+  background: linear-gradient(135deg, rgba(58,127,255,0.15), rgba(123,79,255,0.1));
+  border-color: rgba(58,127,255,0.3);
+  transform: rotateY(180deg);
+}
+.fc-label { font-size: 0.6rem; font-family: 'JetBrains Mono', monospace; color: var(--text3); letter-spacing: 2px; margin-bottom: 0.75rem; }
+.fc-question { font-size: 0.95rem; font-weight: 600; color: var(--text); line-height: 1.5; }
+.fc-answer { font-size: 0.85rem; color: var(--text2); line-height: 1.6; }
+.fc-hint { font-size: 0.65rem; color: var(--text3); margin-top: 0.75rem; font-family: 'JetBrains Mono', monospace; }
+
+.fc-nav { display: flex; gap: 0.75rem; margin-top: 0.75rem; align-items: center; }
+.fc-btn {
+  padding: 0.4rem 1rem; font-size: 0.75rem; font-weight: 600;
+  border: 1px solid var(--border2); border-radius: 8px;
+  background: var(--surface); color: var(--text2); cursor: pointer;
+  transition: all 0.2s; font-family: 'Syne', sans-serif;
+}
+.fc-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+.fc-counter { font-size: 0.7rem; font-family: 'JetBrains Mono', monospace; color: var(--text3); margin: 0 auto; }
+
+/* QUESTIONS */
+.q-section { margin-bottom: 2.5rem; }
+.q-category-label {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  font-family: 'Orbitron', sans-serif; font-size: 0.7rem; font-weight: 700;
+  padding: 0.35rem 1rem; border-radius: 20px; margin-bottom: 1rem; letter-spacing: 1px;
+}
+.q-cat-2 { background: rgba(0,229,160,0.1); color: var(--green); border: 1px solid rgba(0,229,160,0.3); }
+.q-cat-5 { background: rgba(245,200,66,0.1); color: var(--gold); border: 1px solid rgba(245,200,66,0.3); }
+.q-cat-7 { background: rgba(255,77,109,0.1); color: var(--red); border: 1px solid rgba(255,77,109,0.3); }
+
+.q-list { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1.5rem; }
+.q-item {
+  background: var(--glass); border: 1px solid var(--border);
+  border-radius: 10px; padding: 0.9rem 1.1rem;
+  cursor: pointer; transition: all 0.25s;
+  display: flex; align-items: center; gap: 0.75rem;
+  backdrop-filter: blur(6px);
+}
+.q-item:hover { border-color: var(--border2); background: var(--surface); transform: translateX(4px); }
+.q-num { font-size: 0.65rem; font-family: 'JetBrains Mono', monospace; color: var(--text3); min-width: 24px; }
+.q-text { font-size: 0.85rem; color: var(--text2); flex: 1; line-height: 1.4; }
+.q-bm { font-size: 0.85rem; color: var(--text3); cursor: pointer; transition: color 0.2s; }
+.q-bm.saved { color: var(--gold); }
+.q-arrow { font-size: 0.75rem; color: var(--text3); }
+
+/* ANSWER MODAL */
+.ans-marks { display: inline-flex; align-items: center; gap: 0.4rem; font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; }
+.ans-step {
+  background: var(--surface2); border-radius: 8px; padding: 0.9rem 1rem;
+  margin-bottom: 0.75rem; border-left: 3px solid var(--border2);
+}
+.ans-step-label { font-size: 0.65rem; font-family: 'JetBrains Mono', monospace; color: var(--accent); letter-spacing: 2px; margin-bottom: 0.4rem; }
+.ans-step p, .ans-step li { font-size: 0.85rem; color: var(--text2); line-height: 1.6; }
+.ans-step ul { list-style: none; }
+.ans-step li { padding-left: 1.1rem; position: relative; }
+.ans-step li::before { content: '•'; position: absolute; left: 0; color: var(--accent); }
+
+/* EXAM MODE */
+.exam-panel { display: none; padding: 1.5rem; }
+.exam-panel.visible { display: block; }
+.exam-card {
+  background: var(--glass); border: 1px solid var(--border);
+  border-radius: 12px; padding: 1.25rem; margin-bottom: 1rem;
+  backdrop-filter: blur(8px);
+}
+.exam-card-title { font-family: 'Orbitron', sans-serif; font-size: 0.8rem; color: var(--accent3); margin-bottom: 0.75rem; letter-spacing: 1px; }
+.def-grid { display: grid; grid-template-columns: 1fr 2fr; gap: 0.5rem; }
+.def-term { font-size: 0.8rem; font-weight: 600; color: var(--text); font-family: 'JetBrains Mono', monospace; padding: 0.3rem 0; }
+.def-val { font-size: 0.8rem; color: var(--text2); padding: 0.3rem 0; line-height: 1.4; }
+
+/* BOOKMARKS */
+.bm-empty { text-align: center; padding: 3rem; color: var(--text3); font-size: 0.85rem; }
+.bm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem; }
+.bm-item {
+  background: var(--glass); border: 1px solid rgba(245,200,66,0.2);
+  border-radius: 10px; padding: 1rem; cursor: pointer;
+  transition: all 0.2s; backdrop-filter: blur(6px);
+}
+.bm-item:hover { border-color: rgba(245,200,66,0.4); }
+.bm-item-type { font-size: 0.6rem; font-family: 'JetBrains Mono', monospace; color: var(--gold); letter-spacing: 2px; margin-bottom: 0.4rem; }
+.bm-item-title { font-size: 0.85rem; color: var(--text); font-weight: 600; }
+
+/* SEARCH RESULTS */
+.search-results { display: none; }
+.search-results.visible { display: block; }
+.sr-item {
+  background: var(--glass); border: 1px solid var(--border);
+  border-radius: 10px; padding: 1rem; margin-bottom: 0.5rem;
+  cursor: pointer; transition: all 0.2s;
+}
+.sr-item:hover { border-color: var(--border2); }
+.sr-type { font-size: 0.6rem; font-family: 'JetBrains Mono', monospace; color: var(--accent3); letter-spacing: 2px; margin-bottom: 0.3rem; }
+.sr-title { font-size: 0.85rem; color: var(--text); }
+mark { background: rgba(0,212,255,0.25); color: var(--accent3); border-radius: 2px; padding: 0 2px; }
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: var(--bg2); }
+::-webkit-scrollbar-thumb { background: rgba(58,127,255,0.3); border-radius: 2px; }
+
+/* UTILS */
+.hidden { display: none !important; }
+.flex { display: flex; }
+.gap-1 { gap: 0.5rem; }
+
+/* HIGHLIGHT SEARCH */
+.search-highlight { background: rgba(0,212,255,0.2); color: var(--accent3); border-radius: 2px; padding: 0 1px; }
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .header-inner { flex-wrap: wrap; height: auto; padding: 0.75rem 0; }
+  .logo { font-size: 0.85rem; }
+  .progress-wrap { display: none; }
+  .search-wrap { max-width: 100%; flex: 1; }
+  .nav-tabs { order: 3; width: 100%; overflow-x: auto; padding-bottom: 0.5rem; }
+  main { padding: 1rem; }
+  .topics-grid { grid-template-columns: 1fr; }
+  .def-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="stars-canvas"></canvas>
+
+<div id="app">
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        COSMOLEARN
+        <span>SPACE TECHNOLOGY · ET-2</span>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-label">
+          <span>MISSION PROGRESS</span>
+          <span id="prog-text">0%</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+        </div>
+      </div>
+      <div class="search-wrap">
+        <span class="search-icon">⌕</span>
+        <input type="text" class="search-input" id="search-input" placeholder="Search topics, questions…">
+      </div>
+      <nav class="nav-tabs">
+        <button class="nav-tab active" data-tab="topics">Topics</button>
+        <button class="nav-tab" data-tab="flashcards">Flashcards</button>
+        <button class="nav-tab" data-tab="questions">Questions</button>
+        <button class="nav-tab" data-tab="bookmarks">Bookmarks</button>
+      </nav>
+      <button class="exam-toggle" id="exam-toggle">⚡ EXAM</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- SEARCH RESULTS -->
+    <div id="search-results" class="search-results">
+      <div class="section-header">
+        <div class="section-title">Search Results</div>
+        <div class="section-sub" id="search-count"></div>
+      </div>
+      <div id="search-list"></div>
+    </div>
+
+    <!-- TOPICS SECTION -->
+    <section id="tab-topics" class="section active">
+      <div class="section-header">
+        <div class="section-title">📡 Study Topics</div>
+        <div class="section-sub">Click any card to explore detailed notes · Check ✓ to mark complete</div>
+      </div>
+      <div id="topics-container"></div>
+    </section>
+
+    <!-- FLASHCARDS SECTION -->
+    <section id="tab-flashcards" class="section">
+      <div class="section-header">
+        <div class="section-title">🃏 Flashcards</div>
+        <div class="section-sub">Click card to flip · Use arrows to navigate</div>
+      </div>
+      <div id="flashcards-container"></div>
+    </section>
+
+    <!-- QUESTIONS SECTION -->
+    <section id="tab-questions" class="section">
+      <div class="section-header">
+        <div class="section-title">📝 Question Bank</div>
+        <div class="section-sub">Exam-oriented questions with structured answers</div>
+      </div>
+      <div id="questions-container"></div>
+    </section>
+
+    <!-- BOOKMARKS SECTION -->
+    <section id="tab-bookmarks" class="section">
+      <div class="section-header">
+        <div class="section-title">🔖 Bookmarks</div>
+        <div class="section-sub">Your saved topics and questions</div>
+      </div>
+      <div id="bookmarks-container"></div>
+    </section>
+  </main>
+</div>
+
+<!-- TOPIC MODAL -->
+<div class="modal-overlay" id="topic-modal">
+  <div class="modal" id="topic-modal-content"></div>
+</div>
+
+<!-- QUESTION MODAL -->
+<div class="modal-overlay" id="question-modal">
+  <div class="modal" id="question-modal-content"></div>
+</div>
+
+<script>
+// ================================================================
+// DATA MODEL
+// ================================================================
+const DATA = {
+  topics: {
+    history: {
+      id: 'history', icon: '🚀', title: 'History of Space Exploration', subtitle: 'From Sputnik to James Webb',
+      group: 'foundations',
+      tags: ['Sputnik', 'Apollo', 'Milestones'],
+      definition: 'Space exploration is the investigation of outer space using astronomy, robotic spacecraft, and human spaceflight. The Space Age began on October 4, 1957, with the Soviet Union\'s launch of Sputnik 1, the first artificial satellite.',
+      points: [
+        '<span class="keyword">1957</span>: USSR launches <span class="keyword">Sputnik 1</span> — first artificial satellite; triggered the Space Race',
+        '<span class="keyword">1961</span>: Yuri Gagarin (USSR) becomes first human in space aboard Vostok 1',
+        '<span class="keyword">1969</span>: NASA\'s <span class="keyword">Apollo 11</span> — Neil Armstrong & Buzz Aldrin first humans to land on Moon (July 20)',
+        '<span class="keyword">1971</span>: USSR launches Salyut 1 — world\'s first space station',
+        '<span class="keyword">1972</span>: Apollo 17 — last crewed Moon landing; Eugene Cernan last man on Moon',
+        '<span class="keyword">1981</span>: First Space Shuttle launch (Columbia); reusable spacecraft era',
+        '<span class="keyword">1990</span>: Hubble Space Telescope deployed; revolutionized astronomy',
+        '<span class="keyword">1998</span>: International Space Station (ISS) construction begins',
+        '<span class="keyword">2003</span>: China\'s Shenzhou 5 — third nation to independently achieve human spaceflight',
+        '<span class="keyword2">2008</span>: India\'s <span class="keyword2">Chandrayaan-1</span> — confirmed water ice on Moon',
+        '<span class="keyword2">2013</span>: India\'s <span class="keyword2">Mangalyaan</span> — first Mars mission by Asian nation; cheapest Mars mission ($74M)',
+        '<span class="keyword3">2021</span>: James Webb Space Telescope launched; infrared observations of early universe',
+        '<span class="keyword3">2023</span>: India\'s Chandrayaan-3 — first successful landing near lunar south pole'
+      ],
+      keywords: ['Sputnik 1', 'Apollo 11', 'Space Race', 'Space Age', 'ISS', 'Gagarin', 'Chandrayaan', 'Mangalyaan'],
+      examTable: null
+    },
+    importance: {
+      id: 'importance', icon: '🌍', title: 'Importance & Applications of Space Technology', subtitle: 'Why space matters',
+      group: 'foundations',
+      tags: ['Applications', 'Benefits', 'National Security'],
+      definition: 'Space technology encompasses the technology developed by space science for use in spaceflight, satellites, or space exploration. It provides critical infrastructure for modern civilization including communications, navigation, weather monitoring, national security, and scientific research.',
+      points: [
+        '<span class="keyword">Telecommunications</span>: Satellite TV, internet (VSAT), international calls — enabled by GEO satellites',
+        '<span class="keyword">Navigation & Positioning</span>: GPS (USA), GLONASS (Russia), Galileo (EU), <span class="keyword2">NavIC</span> (India) for civilian & military use',
+        '<span class="keyword">Weather Forecasting</span>: Cyclone tracking, monsoon prediction; saves thousands of lives annually',
+        '<span class="keyword">Remote Sensing</span>: Agriculture monitoring, disaster management, urban planning, deforestation detection',
+        '<span class="keyword">National Security</span>: Reconnaissance satellites, early warning systems, spy satellites',
+        '<span class="keyword">Scientific Research</span>: Astronomical observations, planetary science, cosmology',
+        '<span class="keyword3">Spin-off Technologies</span>: Memory foam, scratch-resistant lenses, CAT scans, water filtration — all NASA inventions',
+        '<span class="keyword">Economy</span>: Global space economy worth >$400 billion; growing at ~8% per year',
+        '<span class="keyword2">India\'s contribution</span>: ISRO ranks 5th in the world; India accounts for ~2% of global space market',
+        '<span class="keyword">Disaster Management</span>: Satellite imagery for flood mapping, earthquake assessment, forest fires'
+      ],
+      keywords: ['NavIC', 'Remote Sensing', 'VSAT', 'Spin-off Technology', 'Space Economy', 'ISRO'],
+      examTable: null
+    },
+    satellite_def: {
+      id: 'satellite_def', icon: '🛰️', title: 'Satellite Definition & Components', subtitle: 'Anatomy of a satellite',
+      group: 'satellites',
+      tags: ['Bus', 'Payload', 'TT&C', 'Power'],
+      definition: 'A satellite is a celestial body or artificial object that orbits a larger celestial body. An artificial satellite is a man-made object intentionally placed into orbit to perform specific missions. It consists of a structural bus, payload, power system, thermal control, attitude control, and communication subsystems.',
+      points: [
+        '<span class="keyword">Structure/Bus</span>: Mechanical framework that houses all components; made of aluminum, titanium, carbon fiber composites',
+        '<span class="keyword">Payload</span>: The primary mission equipment (transponders for communication, cameras for remote sensing, sensors for weather)',
+        '<span class="keyword">Power Subsystem</span>: Solar panels (primary) + batteries (backup during eclipse); power ranges from few watts to 20kW for large GEO sats',
+        '<span class="keyword">TT&C</span> (Telemetry, Tracking & Command): Monitors satellite health, sends commands from ground station',
+        '<span class="keyword">ADCS</span> (Attitude Determination & Control): Gyroscopes, reaction wheels, star trackers — keeps satellite pointed correctly',
+        '<span class="keyword">Thermal Control</span>: Multi-Layer Insulation (MLI), heaters, heat pipes — manage temp from -150°C to +150°C',
+        '<span class="keyword2">Propulsion</span>: Thrusters for orbit raising, station-keeping, attitude maneuvers (chemical or ion propulsion)',
+        '<span class="keyword">Transponders</span>: Receive, amplify, and re-transmit signals; core component of communication satellites',
+        '<span class="keyword3">Mission Life</span>: Typically 5–15 years; limited by fuel (station-keeping) and solar panel degradation',
+        '<span class="keyword">Frequency Bands</span>: L, S, C, X, Ku, Ka bands used for different applications'
+      ],
+      keywords: ['Payload', 'Bus', 'TT&C', 'ADCS', 'Transponder', 'Solar Panel', 'Station-keeping', 'MLI'],
+      examTable: null
+    },
+    classification: {
+      id: 'classification', icon: '📊', title: 'Classification of Satellites', subtitle: 'By nature, orbit, and function',
+      group: 'satellites',
+      tags: ['GEO', 'LEO', 'MEO', 'Classification'],
+      definition: 'Satellites are classified based on three primary criteria: (1) Nature — natural vs. artificial, (2) Orbital altitude and inclination — GEO, MEO, LEO, SSO, HEO, and (3) Function — communication, navigation, weather, military, scientific.',
+      points: [
+        '<span class="keyword">Natural Satellites</span>: Moon (Earth), Phobos/Deimos (Mars), Titan (Saturn) — formed naturally',
+        '<span class="keyword">Artificial Satellites</span>: Man-made; further classified by orbit and function',
+        '<span class="keyword2">GEO (Geostationary Orbit)</span>: 35,786 km altitude; period = 24 hrs; appears stationary; used for communication & weather; INSAT series',
+        '<span class="keyword2">LEO (Low Earth Orbit)</span>: 160–2000 km; period ~90–120 min; used for Earth observation, ISS, Starlink; lower latency',
+        '<span class="keyword2">MEO (Medium Earth Orbit)</span>: 2000–35,786 km; used by GPS, GLONASS, Galileo navigation systems',
+        '<span class="keyword">SSO (Sun-Synchronous Orbit)</span>: ~600–800 km, polar orbit; consistent illumination; ideal for remote sensing (Landsat, IRS)',
+        '<span class="keyword">HEO (Highly Elliptical Orbit)</span>: Molniya orbit; used for coverage of polar regions (Sirius XM radio)',
+        '<span class="keyword3">By Mass</span>: Large (>1000 kg), Medium (500–1000 kg), Small (100–500 kg), Micro (10–100 kg), Nano (1–10 kg), CubeSat (<1 kg)',
+        'India\'s <span class="keyword2">RISAT</span> in LEO/SSO; <span class="keyword2">INSAT</span> in GEO; <span class="keyword2">IRNSS/NavIC</span> in GEO + GSO'
+      ],
+      keywords: ['GEO', 'LEO', 'MEO', 'SSO', 'HEO', 'Geostationary', 'Sun-Synchronous', 'INSAT', 'CubeSat'],
+      examTable: {
+        headers: ['Orbit', 'Altitude', 'Period', 'Application', 'Example'],
+        rows: [
+          ['GEO', '35,786 km', '24 hrs', 'Communication, Weather', 'INSAT-3D'],
+          ['LEO', '160–2000 km', '90–120 min', 'Earth Obs, ISS', 'Cartosat, ISS'],
+          ['MEO', '2000–35786 km', '2–12 hrs', 'Navigation', 'GPS, GLONASS'],
+          ['SSO', '600–800 km', '~100 min', 'Remote Sensing', 'IRS, Landsat'],
+          ['HEO', 'Varies', '12 hrs', 'Polar coverage', 'Molniya']
+        ]
+      }
+    },
+    communication_sat: {
+      id: 'communication_sat', icon: '📡', title: 'Communication Satellites', subtitle: 'INSAT & GSAT series',
+      group: 'satellite_types',
+      tags: ['INSAT', 'GSAT', 'Transponder', 'C-band'],
+      definition: 'Communication satellites are artificial satellites that relay and amplify radio telecommunication signals via a transponder. They create a communication channel between a source transmitter and a receiver at different locations on Earth.',
+      points: [
+        '<span class="keyword">Working Principle</span>: Uplink → Satellite (Transponder) → Downlink; uses bent-pipe or regenerative architecture',
+        '<span class="keyword">INSAT Series</span>: India\'s National Satellite System; operated by ISRO/DoS; provides TV broadcast, telecom, meteorology',
+        '<span class="keyword2">INSAT-1B</span> (1983): First operational INSAT satellite; revolutionized Indian TV broadcasting',
+        '<span class="keyword2">GSAT Series</span>: Second-generation; GSAT-11 (heaviest Indian satellite — 5854 kg); provides broadband',
+        '<span class="keyword">Frequency Bands</span>: C-band (4–8 GHz) for weather resistance; Ku-band (12–18 GHz) for DTH; Ka-band for broadband',
+        '<span class="keyword">Transponder</span>: Receives signal at one frequency, amplifies, retransmits at different frequency; bandwidth = 36 MHz (typical)',
+        '<span class="keyword">Coverage</span>: Single GEO satellite covers ~1/3 of Earth; three satellites = near global coverage',
+        '<span class="keyword3">VSAT</span>: Very Small Aperture Terminal; enables rural internet & bank connectivity across India',
+        '<span class="keyword">CMS-01</span> (2020): Latest communication satellite; extends C-band coverage',
+        'DTH services in India: INSAT-4B/4CR; handles 200+ TV channels'
+      ],
+      keywords: ['Transponder', 'Uplink', 'Downlink', 'INSAT', 'GSAT', 'C-band', 'Ku-band', 'VSAT', 'DTH', 'GEO'],
+      examTable: null
+    },
+    navigation_sat: {
+      id: 'navigation_sat', icon: '🧭', title: 'Navigation Satellites', subtitle: 'GPS, GLONASS, NavIC',
+      group: 'satellite_types',
+      tags: ['NavIC', 'GPS', 'IRNSS', 'Positioning'],
+      definition: 'Navigation satellites form Global Navigation Satellite Systems (GNSS) that provide autonomous geo-spatial positioning. They enable small electronic receivers to determine their location (latitude, longitude, altitude) using signals from multiple satellites.',
+      points: [
+        '<span class="keyword">GPS</span> (Global Positioning System): USA; 24+ satellites in MEO (20,200 km); accuracy <1 m (military), 5 m (civilian)',
+        '<span class="keyword">GLONASS</span>: Russia; 24 satellites; MEO 19,100 km; alternative to GPS; used in Russia-aligned nations',
+        '<span class="keyword">Galileo</span>: European Union; 30 satellites; higher civilian accuracy (1 m); fully operational 2021',
+        '<span class="keyword2">NavIC</span> (Navigation with Indian Constellation): India\'s regional navigation system; formerly <span class="keyword2">IRNSS</span>',
+        '<span class="keyword2">NavIC Constellation</span>: 8 satellites (3 GEO + 5 GSO); covers India + 1500 km region; accuracy ≤20 m',
+        '<span class="keyword2">NavIC Applications</span>: Terrestrial/marine/aerial navigation, disaster management, fleet management, fishermen alert system',
+        '<span class="keyword">Working Principle</span>: <span class="keyword">Trilateration</span> — 4+ satellite signals needed; measures time of signal travel to calculate position',
+        '<span class="keyword">BeiDou</span>: China\'s system; 35 satellites; global coverage since 2020',
+        '<span class="keyword3">Pseudorandom Code</span>: Each satellite transmits unique PRN code; receiver calculates timing offset',
+        'India uses NavIC for Kisan App, logistics, and disaster management in coastal fishing'
+      ],
+      keywords: ['NavIC', 'IRNSS', 'GPS', 'GLONASS', 'Galileo', 'Trilateration', 'MEO', 'GNSS', 'BeiDou'],
+      examTable: {
+        headers: ['System', 'Country', 'Satellites', 'Orbit', 'Coverage'],
+        rows: [
+          ['GPS', 'USA', '24+', 'MEO 20,200 km', 'Global'],
+          ['GLONASS', 'Russia', '24', 'MEO 19,100 km', 'Global'],
+          ['Galileo', 'EU', '30', 'MEO 23,222 km', 'Global'],
+          ['BeiDou', 'China', '35', 'MEO/GEO/IGSO', 'Global'],
+          ['NavIC', 'India', '8', 'GEO + GSO', 'Regional (+1500 km)']
+        ]
+      }
+    },
+    weather_sat: {
+      id: 'weather_sat', icon: '🌩️', title: 'Weather Satellites', subtitle: 'Meteorological observation',
+      group: 'satellite_types',
+      tags: ['INSAT-3D', 'Kalpana', 'Imager', 'Sounder'],
+      definition: 'Weather satellites (meteorological satellites) are equipped with instruments to observe Earth\'s atmosphere and surface, providing data for weather forecasting, climate monitoring, and disaster early warning.',
+      points: [
+        '<span class="keyword">Two Types</span>: <span class="keyword">GEO-stationary</span> (continuous monitoring) and <span class="keyword">Polar orbiting</span> (LEO; detailed global coverage)',
+        '<span class="keyword">Kalpana-1</span> (2002): India\'s first exclusive meteorological satellite; GEO; renamed after Kalpana Chawla',
+        '<span class="keyword2">INSAT-3D</span> (2013): Advanced weather satellite; Imager (6 channels) + Sounder (19 channels); data relay',
+        '<span class="keyword2">INSAT-3DR</span> (2016): Improved version of 3D; provides 30-min imaging cycle',
+        '<span class="keyword">Imager</span>: Captures visible, IR, water vapor images; spatial resolution 1–4 km',
+        '<span class="keyword">Sounder</span>: Vertical profiles of temperature, humidity; 19 spectral channels',
+        '<span class="keyword">NOAA GOES Series</span>: USA\'s geostationary weather satellites; GOES-16, 17 — real-time hurricane tracking',
+        '<span class="keyword3">Applications</span>: Cyclone tracking, monsoon forecast, fog detection, sea surface temperature, fire detection',
+        '<span class="keyword">Data Products</span>: Cloud Motion Vectors (CMV), Outgoing Longwave Radiation (OLR), Quantitative Precipitation Estimation',
+        'India\'s IMD uses INSAT data for 5-day weather forecasts and cyclone warnings with 24-hr advance notice'
+      ],
+      keywords: ['INSAT-3D', 'Kalpana-1', 'Imager', 'Sounder', 'GEO', 'IMD', 'Cyclone', 'Sounding'],
+      examTable: null
+    },
+    remote_sensing: {
+      id: 'remote_sensing', icon: '🌏', title: 'Remote Sensing Satellites', subtitle: 'Earth observation from orbit',
+      group: 'satellite_types',
+      tags: ['IRS', 'Cartosat', 'SAR', 'Spectral bands'],
+      definition: 'Remote sensing is the acquisition of information about Earth\'s surface without physical contact, using sensors aboard satellites or aircraft. It involves detecting electromagnetic radiation reflected/emitted from Earth\'s surface.',
+      points: [
+        '<span class="keyword">Electromagnetic Spectrum</span>: Remote sensing uses visible, NIR, SWIR, TIR, and microwave bands',
+        '<span class="keyword">Active vs Passive</span>: Passive sensors detect reflected sunlight (optical); Active sensors emit their own energy (SAR, LiDAR)',
+        '<span class="keyword2">IRS Series</span> (Indian Remote Sensing): India\'s operational Earth observation satellites; IRS-1A (1988) to modern Cartosat',
+        '<span class="keyword2">Cartosat-2 Series</span>: Sub-meter resolution (0.65 m); used for cartography, urban planning, defence applications',
+        '<span class="keyword">RISAT-1/2B</span>: Radar Imaging Satellite; C-band and X-band SAR; all-weather, day-night imaging',
+        '<span class="keyword">Resourcesat-2A</span>: Three-band (green, red, NIR) + SWIR; 5.8 m/23.5 m resolution; agriculture, land use',
+        '<span class="keyword3">NDVI</span> (Normalized Difference Vegetation Index): Used to monitor crop health; calculated from Red + NIR bands',
+        '<span class="keyword">Applications</span>: Flood mapping, drought assessment, urban sprawl, mine detection, disaster relief, forest cover',
+        '<span class="keyword">Spatial Resolution</span>: 0.3 m (commercial) to 1 km (MODIS); finer = more detail but smaller swath',
+        '<span class="keyword">Spectral Resolution</span>: Hyperspectral sensors (200+ bands) for mineral detection vs multispectral (4–10 bands)'
+      ],
+      keywords: ['IRS', 'Cartosat', 'RISAT', 'SAR', 'NDVI', 'Passive', 'Active', 'Spatial Resolution', 'Resourcesat'],
+      examTable: null
+    },
+    pslv: {
+      id: 'pslv', icon: '🔴', title: 'PSLV — Polar Satellite Launch Vehicle', subtitle: '4-stage workhorse of ISRO',
+      group: 'launch_vehicles',
+      tags: ['ISRO', '4-stage', 'Solid+Liquid', 'Reliable'],
+      definition: 'PSLV (Polar Satellite Launch Vehicle) is India\'s third generation launch vehicle, operated by ISRO. It is a 4-stage vehicle with alternating solid and liquid stages, designed primarily to place Earth observation satellites in Sun-Synchronous Polar Orbits.',
+      points: [
+        '<span class="keyword">Configuration</span>: 4 stages — Solid → Liquid → Solid → Liquid (alternating)',
+        '<span class="keyword2">Stage 1 (PS1)</span>: Solid propellant — HTPB (Hydroxyl-terminated polybutadiene); 138 tons; 6 strap-on motors (PSLV-XL)',
+        '<span class="keyword2">Stage 2 (PS2)</span>: Liquid — Vikas engine; N2O4 + UDMH; 40 tons propellant; 800 kN thrust',
+        '<span class="keyword2">Stage 3 (PS3)</span>: Solid — 7.6 ton HTPB; operates in vacuum',
+        '<span class="keyword2">Stage 4 (PS4)</span>: Liquid twin engines; MMH + MON-3; handles fine orbit insertion',
+        '<span class="keyword">Variants</span>: PSLV-G (standard), PSLV-CA (no strap-ons), <span class="keyword">PSLV-XL</span> (6 extended strap-ons)',
+        '<span class="keyword3">First Launch</span>: September 20, 1993 (PSLV-D1, failed); successful: October 15, 1994',
+        '<span class="keyword">Payload Capacity</span>: ~1750 kg to SSO; ~3200 kg to LEO (PSLV-XL)',
+        '<span class="keyword">Reliability</span>: 50+ consecutive successful launches (2017 world record: 104 satellites in one mission)',
+        'Notable missions: <span class="keyword2">Chandrayaan-1</span>, <span class="keyword2">Mangalyaan</span> (TFC), AstroSat, IRNSS constellation'
+      ],
+      keywords: ['PSLV', 'PS1', 'PS2', 'PS3', 'PS4', 'HTPB', 'Vikas Engine', 'SSO', 'PSLV-XL', 'Strap-on'],
+      examTable: {
+        headers: ['Stage', 'Type', 'Propellant', 'Thrust'],
+        rows: [
+          ['PS1 (Stage 1)', 'Solid', 'HTPB', '4,430 kN (with strap-ons)'],
+          ['PS2 (Stage 2)', 'Liquid', 'N₂O₄ / UDMH', '800 kN'],
+          ['PS3 (Stage 3)', 'Solid', 'HTPB', '240 kN'],
+          ['PS4 (Stage 4)', 'Liquid', 'MMH / MON-3', '14.7 kN (×2)']
+        ]
+      }
+    },
+    gslv: {
+      id: 'gslv', icon: '🟡', title: 'GSLV — Geosynchronous Launch Vehicle', subtitle: 'Cryogenic upper stage',
+      group: 'launch_vehicles',
+      tags: ['ISRO', 'Cryogenic', 'GTO', '3-stage'],
+      definition: 'GSLV (Geosynchronous Satellite Launch Vehicle) is a 3-stage launch vehicle developed by ISRO to place communication satellites into Geosynchronous Transfer Orbit (GTO). Its key feature is the indigenously developed cryogenic upper stage (CUS).',
+      points: [
+        '<span class="keyword">Configuration</span>: 3 stages — Solid (S125) + Liquid (L40) + Cryogenic (CUS)',
+        '<span class="keyword2">Stage 1 (GS1)</span>: 4 liquid strap-ons (L40) + 1 solid core (S125); 130 ton solid + 4×40 ton liquid',
+        '<span class="keyword2">Stage 2 (GS2)</span>: Liquid Vikas engine; N2O4 + UDMH',
+        '<span class="keyword2">Stage 3 (GS3/CUS)</span>: Cryogenic Upper Stage — LOX + LH2; CE-7.5 engine (73.5 kN); India\'s own cryo',
+        '<span class="keyword">CUS Development</span>: India initially used Russian KVD-1 engine; later indigenized as CE-7.5; first domestic cryo success: 2014',
+        '<span class="keyword3">GSLV Mk II Payload</span>: 2500 kg to GTO; ~5000 kg to LEO',
+        '<span class="keyword">First Launch</span>: April 18, 2001 (GSLV-D1)',
+        '<span class="keyword">Significance</span>: Made India one of ~6 countries with cryogenic engine capability',
+        'GSLV-F05 (2016): First operational success with indigenous CUS; launched INSAT-3DR',
+        '<span class="keyword">GSAT-6A</span> (2018): Communication satellite; GSLV mission partial success'
+      ],
+      keywords: ['GSLV', 'CUS', 'Cryogenic', 'CE-7.5', 'GTO', 'LOX', 'LH2', 'Vikas Engine', 'GEO'],
+      examTable: null
+    },
+    lvm3: {
+      id: 'lvm3', icon: '🟢', title: 'LVM3 (GSLV Mk III)', subtitle: 'India\'s heavy lift vehicle',
+      group: 'launch_vehicles',
+      tags: ['Heavy Lift', 'CE-20', 'OneWeb', 'Gaganyaan'],
+      definition: 'LVM3 (Launch Vehicle Mark 3), formerly called GSLV Mk III, is ISRO\'s most powerful operational rocket. It is a 3-stage vehicle designed to launch 4-tonne class satellites to GTO and will carry astronauts in the Gaganyaan human spaceflight mission.',
+      points: [
+        '<span class="keyword">Configuration</span>: 2 solid strap-ons (S200) + liquid core (L110) + cryogenic upper stage (C25)',
+        '<span class="keyword2">S200 Strap-ons</span>: Largest solid boosters in India; 205 tons each; HTPB; ignite at liftoff; 5150 kN each',
+        '<span class="keyword2">L110 (Core)</span>: 2 Vikas engines; 110 tons liquid; N2O4 + UDMH; 1598 kN total',
+        '<span class="keyword2">C25 Cryogenic Stage</span>: <span class="keyword">CE-20 engine</span>; LOX + LH2; 200 kN thrust; most powerful Indian cryo engine',
+        '<span class="keyword3">Payload to GTO</span>: 4000 kg; <span class="keyword3">Payload to LEO</span>: 8000 kg',
+        '<span class="keyword">First Launch</span>: December 18, 2014 (crew module atmospheric re-entry test)',
+        '<span class="keyword">First Orbital</span>: June 5, 2017 — launched GSAT-19 (3136 kg)',
+        '<span class="keyword">Chandrayaan-3</span>: Launched by LVM3 on July 14, 2023; successfully landed on Moon',
+        '<span class="keyword">OneWeb Missions</span>: LVM3 launched 36 OneWeb broadband satellites in 2022–23 (commercial)',
+        '<span class="keyword2">Gaganyaan</span>: Will carry 3 Indian astronauts (Vyomanauts) to 400 km LEO; 3-day mission planned'
+      ],
+      keywords: ['LVM3', 'GSLV Mk III', 'S200', 'L110', 'C25', 'CE-20', 'GTO', 'Gaganyaan', 'Vyomanauts', 'OneWeb'],
+      examTable: null
+    },
+    falcon: {
+      id: 'falcon', icon: '🦅', title: 'Falcon 9 & Falcon Heavy (SpaceX)', subtitle: 'Reusable rocket revolution',
+      group: 'launch_vehicles',
+      tags: ['SpaceX', 'Reusable', 'Merlin', 'Starlink'],
+      definition: 'Falcon 9 is a reusable two-stage-to-orbit medium lift launch vehicle developed by SpaceX. It is the world\'s first orbital-class reusable rocket, capable of reflying the first stage booster, significantly reducing launch costs.',
+      points: [
+        '<span class="keyword">Falcon 9 Stages</span>: 2 stages; Stage 1 — 9 Merlin engines; Stage 2 — 1 Merlin Vacuum engine',
+        '<span class="keyword">Merlin Engine</span>: Gas-generator cycle; RP-1 (refined kerosene) + LOX; sea-level thrust 845 kN (each)',
+        '<span class="keyword2">Reusability</span>: Stage 1 booster returns to drone ship or landing pad; record: 19 reflights (one booster)',
+        '<span class="keyword">Payload (LEO)</span>: 22,800 kg; GTO: 8,300 kg; reusable mode: lower by ~40%',
+        '<span class="keyword">Block 5</span>: Final version of Falcon 9; designed for 10+ reflights; first flew 2018',
+        '<span class="keyword2">Falcon Heavy</span>: 3 Falcon 9 cores; 2 booster cores return simultaneously; LEO payload 63,800 kg',
+        '<span class="keyword3">Cost Revolution</span>: Falcon 9 costs ~$67M per launch vs $200M+ for Ariane 5; reusability → ~80% cost reduction potential',
+        '<span class="keyword">Starlink</span>: SpaceX\'s constellation of 5000+ LEO broadband satellites; all launched by Falcon 9',
+        '<span class="keyword">Commercial Crew</span>: Dragon capsule atop Falcon 9; NASA astronauts to ISS since 2020',
+        'India has used SpaceX for communication satellite launches (GSAT-31 by Ariane; commercial market competition)'
+      ],
+      keywords: ['Falcon 9', 'SpaceX', 'Reusability', 'Merlin Engine', 'RP-1', 'Block 5', 'Starlink', 'Dragon', 'Falcon Heavy'],
+      examTable: null
+    },
+    solid_propulsion: {
+      id: 'solid_propulsion', icon: '🔥', title: 'Solid Rocket Propulsion', subtitle: 'Simple, reliable, storable',
+      group: 'propulsion',
+      tags: ['HTPB', 'Specific Impulse', 'Grain', 'Solid Booster'],
+      definition: 'Solid rocket propulsion uses propellants that are in a solid state. The fuel and oxidizer are pre-mixed and stored in the combustion chamber itself. Once ignited, it cannot be throttled or stopped. It offers simplicity, storability, and high thrust.',
+      points: [
+        '<span class="keyword">Propellant Composition</span>: <span class="keyword2">HTPB</span> (fuel/binder) + <span class="keyword2">AP</span> (Ammonium Perchlorate, oxidizer) + aluminum powder (fuel additive)',
+        '<span class="keyword">Grain</span>: Shaped solid propellant; geometry (star, cylinder, finocyl) determines thrust profile',
+        '<span class="keyword">Specific Impulse (Isp)</span>: ~260–300 s; measure of propellant efficiency (lower than liquid)',
+        '<span class="keyword">Advantages</span>: Simple design, no moving parts, long storability, high thrust-to-weight, low cost',
+        '<span class="keyword">Disadvantages</span>: Cannot be throttled or shut off; lower Isp; solid exhaust products (HCl) cause pollution',
+        '<span class="keyword">Applications</span>: Strap-on boosters (PSLV Stage 1, S200 of LVM3), military missiles (Agni, Prithvi), Space Shuttle SRBs',
+        '<span class="keyword3">HTPB</span>: Hydroxyl-Terminated Polybutadiene — binder + fuel; gives flexibility to grain',
+        '<span class="keyword">Propellant Loading</span>: Propellant cast into motor casing; cured at high temperature',
+        '<span class="keyword">Nozzle</span>: Convergent-divergent nozzle; throat made of carbon-carbon composite',
+        'India\'s ISRO developed HTPB-based propellants indigenously at SHAR (Satish Dhawan Space Centre)'
+      ],
+      keywords: ['HTPB', 'AP', 'Solid Propellant', 'Grain', 'Specific Impulse', 'SRB', 'Storable', 'Thrust Profile'],
+      examTable: null
+    },
+    liquid_propulsion: {
+      id: 'liquid_propulsion', icon: '💧', title: 'Liquid Rocket Propulsion', subtitle: 'Throttleable, high performance',
+      group: 'propulsion',
+      tags: ['LOX', 'LH2', 'Vikas', 'Bipropellant'],
+      definition: 'Liquid rocket propulsion uses liquid propellants — a fuel and oxidizer stored separately in tanks and injected into the combustion chamber. It offers higher efficiency (higher Isp), throttleability, and restartability compared to solid propulsion.',
+      points: [
+        '<span class="keyword">Propellant Types</span>: Cryogenic (LOX+LH2), Storable (N2O4+UDMH), Green propellants (LMP-103S)',
+        '<span class="keyword2">Vikas Engine</span>: India\'s workhorse liquid engine; N2O4 + UDMH (storable, hypergolic); 800 kN; used in PS2 (PSLV) and L110 (LVM3)',
+        '<span class="keyword">Specific Impulse</span>: Storable: ~310–330 s; Cryogenic: ~450 s (highest)',
+        '<span class="keyword">Turbopump</span>: High-speed pump (30,000 RPM) to push propellants into combustion chamber at high pressure',
+        '<span class="keyword">Advantages</span>: Throttleable, restartable, higher Isp, precise thrust control',
+        '<span class="keyword">Disadvantages</span>: Complex plumbing, cryogenic propellants need insulation, higher cost',
+        '<span class="keyword2">Hypergolic Propellants</span>: Ignite on contact (N2O4+UDMH, MMH+MON); no ignition system needed; used for upper stages',
+        '<span class="keyword">Engine Cycles</span>: Gas Generator, Staged Combustion, Expander — trade-offs in efficiency vs complexity',
+        '<span class="keyword3">Regenerative Cooling</span>: Fuel flows through channels around nozzle/chamber; cools walls and pre-heats fuel',
+        'ISRO\'s Liquid Propulsion Systems Centre (LPSC) at Thiruvananthapuram develops Vikas, CE-7.5, CE-20'
+      ],
+      keywords: ['Vikas', 'LOX', 'LH2', 'UDMH', 'N2O4', 'Hypergolic', 'Turbopump', 'Isp', 'Throttle', 'Restartable'],
+      examTable: null
+    },
+    hybrid_propulsion: {
+      id: 'hybrid_propulsion', icon: '⚗️', title: 'Hybrid Rocket Propulsion', subtitle: 'Solid fuel + liquid oxidizer',
+      group: 'propulsion',
+      tags: ['Hybrid', 'HTPB+N2O', 'SpaceShipOne', 'Throttleable'],
+      definition: 'Hybrid rocket propulsion combines a solid fuel with a liquid or gaseous oxidizer. The fuel and oxidizer are stored separately, combining only in the combustion chamber. This provides a middle ground between solid (simplicity) and liquid (throttleability) rockets.',
+      points: [
+        '<span class="keyword">Concept</span>: Solid fuel grain (HTPB, PMMA, rubber) + liquid/gas oxidizer (LOX, N2O)',
+        '<span class="keyword">Working</span>: Oxidizer flows over/through solid fuel grain; boundary layer combustion; controlled by oxidizer flow rate',
+        '<span class="keyword">Specific Impulse</span>: ~250–350 s; intermediate between solid and liquid',
+        '<span class="keyword">Advantages</span>: Throttleable, safe (fuel & oxidizer separate), no run-away combustion, restartable',
+        '<span class="keyword">Disadvantages</span>: Lower combustion efficiency, complex oxidizer system, low regression rate',
+        '<span class="keyword2">SpaceShipOne/Two</span> (Virgin Galactic): Uses HTPB + N2O (Nitrous Oxide); first private crewed spaceflight 2004',
+        '<span class="keyword3">Applications</span>: Sounding rockets, upper stages, technology demonstration',
+        '<span class="keyword">ISRO Research</span>: VSSC conducts hybrid propulsion research; potential use in future small launch vehicles',
+        '<span class="keyword">Comparison</span>: More complex than solid but simpler than liquid; cheaper oxidizer handling vs cryogenics',
+        'Hybrid rockets have been proposed for lunar ascent stages due to storability and simplicity'
+      ],
+      keywords: ['Hybrid', 'HTPB', 'N2O', 'Throttleable', 'SpaceShipOne', 'Regression Rate', 'Oxidizer', 'Solid Fuel'],
+      examTable: {
+        headers: ['Property', 'Solid', 'Liquid', 'Hybrid'],
+        rows: [
+          ['Isp (s)', '250–300', '300–450', '250–350'],
+          ['Throttleable', 'No', 'Yes', 'Yes'],
+          ['Restartable', 'No', 'Yes (mostly)', 'Yes'],
+          ['Storability', 'Excellent', 'Poor (cryo)', 'Good'],
+          ['Complexity', 'Simple', 'Complex', 'Moderate'],
+          ['Safety', 'Good', 'Moderate', 'High'],
+          ['Cost', 'Low', 'High', 'Moderate']
+        ]
+      }
+    },
+    cryogenic: {
+      id: 'cryogenic', icon: '❄️', title: 'Cryogenic Engines', subtitle: 'LOX + LH2 high performance',
+      group: 'propulsion',
+      tags: ['LOX', 'LH2', 'CE-20', 'CE-7.5', 'High Isp'],
+      definition: 'Cryogenic engines use propellants in extremely cold liquid form — Liquid Oxygen (LOX, −183°C) and Liquid Hydrogen (LH2, −253°C). They provide the highest specific impulse (~450 s) of any chemical propellant combination, making them essential for upper stages.',
+      points: [
+        '<span class="keyword">Why Cryogenic?</span>: LOX+LH2 gives Isp ~450 s vs ~310 s for storable; highest energy density per unit mass',
+        '<span class="keyword">LOX</span>: Liquid Oxygen; stored at −183°C; oxidizer; density 1141 kg/m³',
+        '<span class="keyword">LH2</span>: Liquid Hydrogen; stored at −253°C; fuel; lowest density liquid (71 kg/m³) → large tanks required',
+        '<span class="keyword2">CE-7.5 Engine</span>: India\'s first indigenous cryo; 73.5 kN; GSLV Stage 3; gas-generator cycle; developed by ISRO/LPSC',
+        '<span class="keyword2">CE-20 Engine</span>: Improved cryo; 200 kN; LVM3 C25 stage; staged combustion cycle; LOX-rich preburner',
+        '<span class="keyword">Technical Challenges</span>: Insulation of cryogenic tanks (MLI), pre-cooling propellant lines, turbopump cavitation at cryogenic temps',
+        '<span class="keyword3">Technology Denial</span>: USA denied cryo technology to India (MTCR); forced ISRO to develop indigenously — 10+ years of R&D',
+        '<span class="keyword">Countries with Cryo</span>: USA, Russia, France (ESA), China, Japan, India (only 6 operational as of 2013)',
+        '<span class="keyword">Staged Combustion</span>: CE-20 uses pre-burner to drive turbopump; more efficient than gas-generator cycle',
+        'ISRO\'s cryogenic success (2014, GSLV-D5) is considered a major strategic achievement in space technology'
+      ],
+      keywords: ['LOX', 'LH2', 'CE-7.5', 'CE-20', 'Cryogenic', 'Isp 450s', 'Staged Combustion', 'LPSC', 'Insulation', 'MTCR'],
+      examTable: null
+    },
+    chandrayaan: {
+      id: 'chandrayaan', icon: '🌙', title: 'Chandrayaan Missions', subtitle: 'India\'s Lunar Exploration',
+      group: 'case_studies',
+      tags: ['Moon', 'Water Ice', 'Vikram', 'Pragyan'],
+      definition: 'Chandrayaan (meaning "Moon Vehicle" in Sanskrit) is India\'s lunar exploration programme by ISRO. It has achieved landmark milestones including confirming water ice on the Moon (Chandrayaan-1) and first landing near the lunar south pole (Chandrayaan-3).',
+      points: [
+        '<span class="keyword2">Chandrayaan-1</span> (2008): India\'s first lunar mission; launched by PSLV-C11; inserted into 100 km lunar orbit',
+        '<span class="keyword2">Moon Impact Probe (MIP)</span>: Crashed into Moon\'s south pole — India 4th nation to land on Moon',
+        '<span class="keyword">Water Discovery</span>: Chandrayaan-1\'s M3 (Moon Mineralogy Mapper, NASA) confirmed <span class="keyword">water ice</span> in permanently shadowed craters (2009)',
+        '<span class="keyword">Chandrayaan-2</span> (2019): Launched by GSLV-Mk III; Orbiter + Vikram lander + Pragyan rover; Vikram hard-landed (crashed) 2 km from target',
+        '<span class="keyword">Chandrayaan-2 Orbiter</span>: Still operational (2024); 8 instruments; sends high-resolution images and X-ray data',
+        '<span class="keyword2">Chandrayaan-3</span> (2023): Launched July 14, 2023 by LVM3; <span class="keyword3">Vikram lander soft-landed August 23, 2023</span> — first near south pole',
+        '<span class="keyword3">Landing Site</span>: Shiv Shakti Point (23.5°S, 32.3°E); permanent memorial designation',
+        '<span class="keyword">Pragyan Rover</span>: 26 kg, 6-wheeled; detected sulfur, oxygen, iron, titanium near south pole',
+        '<span class="keyword">Significance</span>: India 4th nation for Moon landing; first near south pole; 1/6th cost of competitors',
+        '<span class="keyword">Chandrayaan-4</span>: Planned sample return mission; collaboration with JAXA (Japan)'
+      ],
+      keywords: ['Chandrayaan-1', 'Chandrayaan-3', 'Vikram', 'Pragyan', 'South Pole', 'Water Ice', 'Shiv Shakti Point', 'M3', 'PSLV'],
+      examTable: null
+    },
+    mangalyaan: {
+      id: 'mangalyaan', icon: '🔴', title: 'Mangalyaan (MOM)', subtitle: 'India\'s Mars mission',
+      group: 'case_studies',
+      tags: ['Mars', 'MOM', 'First Asian', '$74M'],
+      definition: 'Mangalyaan (Mars Orbiter Mission, MOM) is India\'s first interplanetary mission, launched by ISRO on November 5, 2013. It entered Mars orbit on September 24, 2014, making India the first Asian nation and first country to succeed in its debut Mars attempt.',
+      points: [
+        '<span class="keyword">Launch</span>: November 5, 2013; PSLV-C25 (XL variant); from SDSC SHAR, Sriharikota',
+        '<span class="keyword2">Mars Orbit Insertion</span>: September 24, 2014; 300-day journey; 780 million km travel',
+        '<span class="keyword3">Historic Records</span>: First Asian Mars mission; first country to succeed on maiden attempt; cheapest Mars mission',
+        '<span class="keyword">Cost</span>: ~₹450 crore ($74 million); compared to NASA MAVEN ($671M) launched same window',
+        '<span class="keyword">Orbit</span>: Highly elliptical 365 km × 80,000 km; 72.7 hr period around Mars',
+        '<span class="keyword">Payloads (5 instruments)</span>: LAP (Lyman Alpha Photometer), MSM (Methane Sensor), MCC (Mars Colour Camera), TIS (Thermal Infrared), MENCA (neutral gas analyzer)',
+        '<span class="keyword">MCC</span>: Captured iconic Mars full-disk image; Olympus Mons and Valles Marineris photographed',
+        '<span class="keyword">LAP</span>: Studied deuterium-to-hydrogen ratio to understand Mars water loss mechanism',
+        '<span class="keyword">Spacecraft</span>: 1350 kg at launch; 852 kg dry mass; solar-powered (840 W); used PSLV slingshot technique',
+        '<span class="keyword2">End of Mission</span>: September 2022; battery depleted; 8 years of operation (designed for 6 months)'
+      ],
+      keywords: ['MOM', 'Mangalyaan', 'PSLV-C25', 'Mars Orbit', 'MCC', 'LAP', '$74M', 'First Asian', 'Elliptical Orbit'],
+      examTable: null
+    },
+    hubble: {
+      id: 'hubble', icon: '🔭', title: 'Hubble Space Telescope', subtitle: 'Window to the universe',
+      group: 'case_studies',
+      tags: ['NASA', 'HST', 'Servicing Mission', 'Deep Field'],
+      definition: 'The Hubble Space Telescope (HST) is a large space-based observatory launched in 1990, operating in LEO at 547 km altitude. It has revolutionized astronomy by providing unprecedented deep-space images free from atmospheric distortion.',
+      points: [
+        '<span class="keyword">Launch</span>: April 24, 1990; Space Shuttle Discovery (STS-31); 547 km circular orbit',
+        '<span class="keyword">Primary Mirror</span>: 2.4 m diameter; initially had spherical aberration (flaw of 2.2 μm); corrected 1993',
+        '<span class="keyword2">Servicing Mission 1 (1993)</span>: Astronauts installed COSTAR corrective optics; STS-61; most important NASA repair',
+        '<span class="keyword">Instruments</span>: ACS (Advanced Camera for Surveys), WFC3 (Wide Field Camera), COS (Cosmic Origins Spectrograph), STIS, NICMOS',
+        '<span class="keyword3">Hubble Deep Field (1995)</span>: 10-day exposure revealing 3000+ galaxies in tiny sky patch; estimated 200 billion galaxies in universe',
+        '<span class="keyword">Discoveries</span>: Age of universe = 13.8 billion years; dark energy accelerating expansion; black holes in galactic centers; exoplanet atmospheres',
+        '<span class="keyword">Hubble Constant</span>: Measured precise expansion rate of universe; Hubble tension remains active research area',
+        '<span class="keyword">5 Servicing Missions</span>: 1993, 1997, 1999, 2002, 2009; extended life to 2030s (projected)',
+        '<span class="keyword2">Resolution</span>: 0.05 arcseconds; 10× sharper than ground telescopes; UV to NIR range (115–2500 nm)',
+        'Hubble found evidence of supermassive black hole in Andromeda galaxy; discovered Pluto\'s moons Nix and Hydra'
+      ],
+      keywords: ['Hubble', 'HST', 'Spherical Aberration', 'COSTAR', 'Deep Field', 'Dark Energy', 'Servicing Mission', '2.4m Mirror'],
+      examTable: null
+    },
+    james_webb: {
+      id: 'james_webb', icon: '✨', title: 'James Webb Space Telescope', subtitle: 'Next-generation infrared observatory',
+      group: 'case_studies',
+      tags: ['JWST', 'L2', 'Infrared', 'Gold Mirror', 'First Light'],
+      definition: 'The James Webb Space Telescope (JWST) is a next-generation infrared space observatory, a NASA/ESA/CSA joint mission launched December 25, 2021. It observes from the L2 Lagrange point and studies the universe\'s first galaxies, star formation, and exoplanet atmospheres.',
+      points: [
+        '<span class="keyword">Launch</span>: December 25, 2021; Ariane 5 rocket; from Kourou, French Guiana',
+        '<span class="keyword2">Orbit</span>: Sun-Earth <span class="keyword2">L2 Lagrange point</span>; 1.5 million km from Earth; thermally stable; always in Earth\'s shadow',
+        '<span class="keyword">Primary Mirror</span>: 6.5 m diameter; 18 hexagonal beryllium segments coated in gold; 7× Hubble light collecting area',
+        '<span class="keyword">Operating Temperature</span>: −233°C (40 K); sunshield (5 layers, tennis-court size) blocks Sun/Earth/Moon heat',
+        '<span class="keyword2">Wavelength</span>: 0.6–28.3 μm (visible + near + mid infrared); studies highly red-shifted early universe objects',
+        '<span class="keyword3">First Images</span>: July 12, 2022; deepest infrared image of universe (SMACS 0723 galaxy cluster); Carina Nebula, Stephan\'s Quintet',
+        '<span class="keyword">Science Goals</span>: First stars/galaxies after Big Bang, dark matter/energy, star formation, exoplanet atmospheres',
+        '<span class="keyword">Exoplanet CO2</span>: First direct detection of CO2 in exoplanet atmosphere (WASP-39b, Aug 2022)',
+        '<span class="keyword">Cost</span>: ~$10 billion; 25 years of development; 344 single-point failure steps in deployment',
+        '<span class="keyword">vs Hubble</span>: 100× more powerful; infrared vs optical; L2 vs LEO; cannot be serviced; expected >20-year life'
+      ],
+      keywords: ['JWST', 'L2', 'Infrared', '6.5m Mirror', 'Beryllium', 'Sunshield', 'First Images', 'CO2 Detection', 'Red-shift'],
+      examTable: {
+        headers: ['Parameter', 'Hubble (HST)', 'James Webb (JWST)'],
+        rows: [
+          ['Launch', '1990', '2021'],
+          ['Mirror', '2.4 m (glass)', '6.5 m (beryllium+gold)'],
+          ['Wavelength', 'UV to NIR', 'Visible to mid-IR'],
+          ['Orbit', 'LEO (547 km)', 'L2 (1.5M km)'],
+          ['Temp', 'Ambient', '40 K (−233°C)'],
+          ['Serviceable', 'Yes (5×)', 'No'],
+          ['Cost', '$1.5B', '$10B']
+        ]
+      }
+    }
+  },
+
+  flashcards: {
+    history: [
+      { q: 'When was Sputnik 1 launched, and by whom?', a: 'October 4, 1957 by the Soviet Union. It was the first artificial satellite to orbit Earth, triggering the Space Race.' },
+      { q: 'Who was the first human to travel to space?', a: 'Yuri Gagarin (USSR) aboard Vostok 1 on April 12, 1961. He completed one orbit of Earth in 108 minutes.' },
+      { q: 'When did Apollo 11 land on the Moon?', a: 'July 20, 1969. Neil Armstrong and Buzz Aldrin became the first humans on the Moon. Michael Collins orbited above.' },
+      { q: 'What year was Chandrayaan-3 launched and what did it achieve?', a: 'Launched July 14, 2023 by LVM3. Vikram lander soft-landed August 23, 2023 — first mission to land near the lunar south pole.' }
+    ],
+    satellite_def: [
+      { q: 'What is TT&C in satellite engineering?', a: 'Telemetry, Tracking & Command — the subsystem that monitors satellite health (telemetry), tracks position, and receives commands from ground station.' },
+      { q: 'What is ADCS and why is it critical?', a: 'Attitude Determination and Control System — uses gyroscopes, reaction wheels, and star trackers to keep satellite correctly oriented. Critical for pointing cameras and antennas.' },
+      { q: 'What limits a satellite\'s operational life?', a: 'Primarily: fuel for station-keeping, solar panel degradation (~1–2% per year), and battery degradation. Typical life: 5–15 years.' }
+    ],
+    classification: [
+      { q: 'At what altitude is a geostationary orbit, and why 35,786 km?', a: 'GEO is at exactly 35,786 km — the altitude where orbital period equals Earth\'s rotation (24 hours), making the satellite appear stationary.' },
+      { q: 'What is Sun-Synchronous Orbit (SSO)?', a: 'A nearly polar orbit (~97–98°) at 600–800 km where the satellite passes over any given latitude at the same local solar time each orbit. Ideal for consistent illumination in remote sensing.' },
+      { q: 'Differentiate LEO and MEO satellites.', a: 'LEO: 160–2000 km, 90–120 min period, used for Earth observation/ISS (low latency). MEO: 2000–35,786 km, 2–12 hr period, used for navigation (GPS, GLONASS).' }
+    ],
+    communication_sat: [
+      { q: 'What is a transponder and how does it work?', a: 'A transponder receives signal at one frequency (uplink), amplifies it, and retransmits at a different frequency (downlink). Standard bandwidth is 36 MHz.' },
+      { q: 'Why is C-band preferred for weather-resistant communication?', a: 'C-band (4–8 GHz) has lower rain attenuation compared to Ku or Ka band. This makes it more reliable during heavy rainfall, crucial for India\'s monsoon conditions.' },
+      { q: 'What is GSAT-11 notable for?', a: 'GSAT-11 (2018) is India\'s heaviest satellite at 5854 kg, providing high-throughput broadband connectivity across India at 16 Gbps capacity.' }
+    ],
+    navigation_sat: [
+      { q: 'What is trilateration and how does GPS use it?', a: 'Trilateration calculates position from distances to 3+ known points. GPS satellites transmit timing signals; receiver measures signal travel time × speed of light = distance. 4+ satellites give accurate 3D position.' },
+      { q: 'What is NavIC and its constellation?', a: 'NavIC (Navigation with Indian Constellation) is India\'s regional GNSS. 8 satellites: 3 in GEO + 5 in GSO. Covers India and 1500 km surrounding region. Accuracy ≤20 m.' },
+      { q: 'What is the difference between GPS accuracy for military vs civilian use?', a: 'Military GPS uses encrypted P(Y)-code: <1 m accuracy. Civilian uses C/A-code: 5–10 m accuracy. India\'s NavIC provides ≤20 m civilian and better for authorized users.' }
+    ],
+    pslv: [
+      { q: 'Name the 4 stages of PSLV with propellant types.', a: 'Stage 1 (PS1): Solid (HTPB) | Stage 2 (PS2): Liquid (N₂O₄+UDMH, Vikas engine) | Stage 3 (PS3): Solid (HTPB) | Stage 4 (PS4): Liquid (MMH+MON-3)' },
+      { q: 'What world record did PSLV set in 2017?', a: 'PSLV-C37 launched 104 satellites simultaneously in a single mission — a world record at the time.' },
+      { q: 'What is the difference between PSLV-G, PSLV-CA, and PSLV-XL?', a: 'PSLV-G: Standard with 6 strap-on boosters. PSLV-CA: Core-Alone, no strap-ons, lighter. PSLV-XL: Extended with 6 larger strap-ons, maximum payload capability.' }
+    ],
+    gslv: [
+      { q: 'Why is the cryogenic stage (CUS) critical for GSLV?', a: 'The cryogenic stage (LOX+LH2) has the highest Isp (~450 s), enabling GSLV to achieve the high velocity needed for GTO injection. Without cryo, GSLV cannot place heavy communication satellites.' },
+      { q: 'What is ISRO\'s indigenously developed cryogenic engine for GSLV?', a: 'CE-7.5 (Cryogenic Engine, 7.5 tonne thrust = 73.5 kN). First successful indigenous cryo test in 2014 (GSLV-D5). Developed by LPSC Thiruvananthapuram.' },
+      { q: 'Why did India need to develop cryo technology indigenously?', a: 'USA denied cryogenic technology transfer to India citing MTCR (Missile Technology Control Regime) concerns in early 1990s. This forced ISRO to develop CE-7.5 from scratch over 10+ years.' }
+    ],
+    lvm3: [
+      { q: 'What are the three stages of LVM3 (GSLV Mk III)?', a: 'S200 solid strap-ons (2 units) → L110 liquid core (2 Vikas engines) → C25 cryogenic stage (CE-20 engine). Payload: 4 tonnes to GTO, 8 tonnes to LEO.' },
+      { q: 'What is the CE-20 engine?', a: 'CE-20 is ISRO\'s most powerful cryogenic engine (200 kN, LOX+LH2). Uses staged combustion cycle. Powers LVM3\'s C25 stage. First flew in 2017 with GSLV Mk III-D1.' },
+      { q: 'What is Gaganyaan and how does LVM3 relate to it?', a: 'Gaganyaan is India\'s first human spaceflight programme. LVM3 will carry 3 astronauts (Vyomanauts) to 400 km LEO for a 3-day mission.' }
+    ],
+    cryogenic: [
+      { q: 'What temperatures are LOX and LH2 stored at?', a: 'LOX (Liquid Oxygen): −183°C. LH2 (Liquid Hydrogen): −253°C (just above absolute zero). Both require extensive insulation (Multi-Layer Insulation, MLI).' },
+      { q: 'Why does LH2 require very large tanks despite being the fuel?', a: 'LH2 has extremely low density (71 kg/m³ vs 1000 kg/m³ for water). Very large volume needed for same mass → large, bulky tanks. This is a major challenge in rocket design.' },
+      { q: 'What is the specific impulse advantage of cryogenic engines?', a: 'Cryogenic (LOX+LH2) achieves Isp ~450 s vs ~310 s for storable propellants. Higher Isp means more thrust per kg of propellant consumed — critical for heavy payload missions.' }
+    ],
+    chandrayaan: [
+      { q: 'What was Chandrayaan-1\'s most significant scientific discovery?', a: 'Confirmation of water ice in permanently shadowed craters near the lunar south pole. NASA\'s M3 (Moon Mineralogy Mapper) instrument aboard detected hydroxyl and water molecules (2009).' },
+      { q: 'What happened to Chandrayaan-2\'s Vikram lander?', a: 'Vikram lander hard-landed (crashed) on September 7, 2019, about 2 km from the intended landing site due to a software anomaly in velocity braking. The orbiter continues to operate.' },
+      { q: 'What did Chandrayaan-3\'s Pragyan rover detect near the south pole?', a: 'Pragyan\'s LIBS and APXS instruments confirmed sulfur (first in-situ detection), oxygen, iron, calcium, titanium, and other elements near the lunar south pole.' }
+    ],
+    mangalyaan: [
+      { q: 'Why is Mangalyaan considered a historic achievement?', a: 'It was: (1) India\'s first interplanetary mission, (2) First Asian Mars mission, (3) First country to succeed on maiden attempt, (4) Cheapest Mars mission at $74M.' },
+      { q: 'How did PSLV achieve the velocity for Mars trajectory despite limited payload?', a: 'Used Trans-Mars Injection (TMI) — 6 orbit-raising maneuvers from Earth orbit to build up velocity, then fired engine at Earth periapsis for maximum efficiency (Oberth effect). Saved fuel significantly.' },
+      { q: 'Name 3 payloads on Mangalyaan and their objectives.', a: 'MCC (Mars Colour Camera) — surface imaging. LAP (Lyman Alpha Photometer) — deuterium/hydrogen ratio, water history. MSM (Methane Sensor for Mars) — search for methane indicating possible life.' }
+    ],
+    hubble: [
+      { q: 'What was the flaw in Hubble\'s mirror and how was it fixed?', a: 'Primary mirror had spherical aberration — 2.2 μm error in curvature. Fixed in December 1993 (Servicing Mission 1) by installing COSTAR corrective optics. Images became crystal clear afterward.' },
+      { q: 'What is the Hubble Deep Field and why is it significant?', a: 'A 10-day long exposure of a tiny dark sky patch in 1995, revealing 3000+ galaxies up to 12 billion light-years away. Proved the universe contains ~200 billion galaxies — transformed cosmology.' },
+      { q: 'How many servicing missions has Hubble received?', a: 'Five servicing missions: 1993 (optics fix), 1997, 1999, 2002, and 2009 (final). All done by Space Shuttle astronauts. Expected to operate until 2030s.' }
+    ],
+    james_webb: [
+      { q: 'Why does JWST observe in infrared rather than visible light?', a: 'Early universe light is highly red-shifted to infrared wavelengths. Also, infrared penetrates dust clouds where stars/planets form, invisible to Hubble. This allows JWST to see the universe\'s first galaxies.' },
+      { q: 'What is the L2 Lagrange point and why was it chosen for JWST?', a: 'L2 is a gravitational equilibrium point 1.5M km from Earth, always on the night side. Benefits: thermally stable (always in shadow), good sky coverage, no orbital decay, sunshield blocks Sun+Earth+Moon heat.' },
+      { q: 'What was JWST\'s first landmark scientific discovery?', a: 'August 2022: First direct detection of carbon dioxide (CO₂) in an exoplanet atmosphere — WASP-39b, a gas giant 700 light-years away. Demonstrated JWST\'s unprecedented spectroscopic capability.' }
+    ],
+    solid_propulsion: [
+      { q: 'What does HTPB stand for and what is its role in solid propulsion?', a: 'Hydroxyl-Terminated Polybutadiene — acts as both the fuel and the binder/matrix that holds the solid propellant grain together. Mixed with ammonium perchlorate (oxidizer) and aluminum powder.' },
+      { q: 'Why can\'t solid rockets be throttled or shut off?', a: 'Once ignited, the propellant grain burns continuously until exhausted. Fuel and oxidizer are pre-mixed and cannot be separated. There\'s no "fuel valve" to close. Burn rate can be slightly modified by grain geometry only.' }
+    ],
+    liquid_propulsion: [
+      { q: 'What is the Vikas engine and where is it used?', a: 'Vikas is India\'s storable liquid rocket engine (N₂O₄ + UDMH), 800 kN thrust. Used in PSLV Stage 2 (PS2) and LVM3 core stage (L110, 2 engines). Derived from French Viking engine technology.' },
+      { q: 'What are hypergolic propellants and why are they used?', a: 'Propellants that ignite spontaneously on contact (no ignition system needed). Example: N₂O₄ + UDMH. Used for upper stages and spacecraft thrusters where reliable, restart-capable ignition is critical.' }
+    ],
+    hybrid_propulsion: [
+      { q: 'Which famous spacecraft uses hybrid rocket propulsion?', a: 'SpaceShipOne/Two (Virgin Galactic): uses HTPB solid fuel + N₂O (Nitrous Oxide) liquid oxidizer. SpaceShipOne achieved the first private crewed spaceflight in 2004 (Ansari X Prize).' },
+      { q: 'What is the main advantage of hybrid over solid rockets?', a: 'Hybrid rockets are throttleable and can be shut down/restarted (by controlling oxidizer flow). Also safer — fuel and oxidizer are physically separate, eliminating risk of accidental ignition or explosive detonation.' }
+    ],
+    weather_sat: [
+      { q: 'What is the difference between an Imager and a Sounder on INSAT-3D?', a: 'Imager: captures 2D images in 6 spectral channels (visible + IR + water vapor); spatial imaging. Sounder: measures vertical profiles of temperature and humidity at 19 channels; atmospheric profiling.' },
+      { q: 'Why was Kalpana-1 significant?', a: 'Kalpana-1 (2002) was India\'s first dedicated meteorological satellite, providing continuous weather monitoring. Renamed in memory of Kalpana Chawla after Columbia disaster. Revolutionized Indian weather forecasting.' }
+    ],
+    remote_sensing: [
+      { q: 'What is NDVI and what does it indicate?', a: 'Normalized Difference Vegetation Index = (NIR − Red) / (NIR + Red). Values 0.2–0.5 = sparse vegetation; 0.6–1.0 = dense healthy vegetation. Used for crop monitoring, drought assessment, deforestation tracking.' },
+      { q: 'What is SAR and what advantage does it have over optical imaging?', a: 'Synthetic Aperture Radar — active microwave sensor that transmits its own radar pulses. Works day/night and through clouds/rain, unlike optical sensors. India\'s RISAT series uses SAR for all-weather observation.' },
+      { q: 'What is the difference between spatial and spectral resolution?', a: 'Spatial resolution: pixel size on ground (0.3 m = fine detail; 1 km = coarse). Spectral resolution: number of wavelength bands (hyperspectral = 200+ bands for mineral ID; multispectral = 4–10 bands for vegetation).' }
+    ],
+    falcon: [
+      { q: 'How does Falcon 9 achieve reusability?', a: 'Stage 1 booster performs a powered return: grid fins for steering, engine restart for retro-burn, then landing legs deploy. Lands on drone ship (at sea) or landing pad (near launchsite). Record: one booster reused 19 times.' },
+      { q: 'What is Falcon Heavy and when was it first launched?', a: 'Falcon Heavy consists of 3 Falcon 9 first stages (1 center core + 2 side boosters). First launch: February 6, 2018, carrying Elon Musk\'s Tesla Roadster to heliocentric orbit. LEO payload: 63,800 kg.' }
+    ],
+    importance: [
+      { q: 'Name 3 spin-off technologies from space research.', a: 'Memory foam (NASA), scratch-resistant lens coatings, CAT scan technology, water purification systems, and freeze-dried food — all originally developed for space missions.' },
+      { q: 'What is the current size of the global space economy?', a: 'Over $400 billion (2023) and growing at ~8% annually. India accounts for ~2% of global market. Projected to reach $1 trillion by 2040.' }
+    ]
+  },
+
+  questions: {
+    two_marks: [
+      { id: 'q2_1', text: 'Define satellite and name its main components.', topic: 'Satellite', answer: { intro: 'A satellite is an artificial object placed in orbit around a celestial body to perform specific missions.', points: ['<span class="keyword">Bus</span>: Structural framework housing all components', '<span class="keyword">Payload</span>: Mission-specific instruments (cameras, transponders)', '<span class="keyword">Power System</span>: Solar panels + batteries', '<span class="keyword">TT&C</span>: Telemetry, Tracking & Command subsystem', '<span class="keyword">ADCS</span>: Attitude control — reaction wheels, gyroscopes'], conclusion: 'Together these subsystems enable the satellite to perform its mission reliably for 5–15 years.' }},
+      { id: 'q2_2', text: 'What is a geostationary orbit? Give one example.', topic: 'Classification', answer: { intro: 'GEO is a circular orbit at 35,786 km altitude where orbital period equals Earth\'s rotation (24 hours).', points: ['Satellite appears stationary relative to Earth\'s surface', 'Single satellite covers ~1/3 of Earth\'s surface', 'Used for communication, weather, and TV broadcast', 'Example: <span class="keyword2">INSAT-3D</span> — India\'s weather and communication satellite'], conclusion: 'Three GEO satellites can provide near-global coverage, which is why major communication systems use this orbit.' }},
+      { id: 'q2_3', text: 'Define specific impulse (Isp) and compare solid vs cryogenic.', topic: 'Propulsion', answer: { intro: 'Specific Impulse (Isp) is a measure of propellant efficiency — thrust generated per unit propellant mass flow rate. Unit: seconds.', points: ['<span class="keyword">Solid</span> propellants: Isp ≈ 250–300 s (HTPB-AP)', '<span class="keyword">Liquid (storable)</span>: Isp ≈ 310–330 s (N₂O₄+UDMH)', '<span class="keyword">Cryogenic</span> (LOX+LH2): Isp ≈ 450 s (highest)', 'Higher Isp → more thrust per kg of propellant → lighter rocket'], conclusion: 'Cryogenic engines have highest Isp, making them essential for upper stages requiring high velocity.' }},
+      { id: 'q2_4', text: 'What is NavIC? State its coverage area.', topic: 'Navigation', answer: { intro: 'NavIC (Navigation with Indian Constellation) is India\'s indigenous regional satellite navigation system, developed by ISRO.', points: ['<span class="keyword2">8 satellites</span>: 3 in GEO + 5 in GSO', 'Coverage: India + surrounding 1500 km region', 'Accuracy: ≤20 m for standard users', 'Applications: Navigation, disaster management, fisherman safety, fleet tracking'], conclusion: 'NavIC provides India with strategic autonomy in navigation, reducing dependence on foreign GPS systems.' }},
+      { id: 'q2_5', text: 'What is remote sensing? Distinguish active and passive sensors.', topic: 'Remote Sensing', answer: { intro: 'Remote sensing is acquisition of information about Earth\'s surface without direct physical contact, using electromagnetic radiation.', points: ['<span class="keyword">Passive sensors</span>: Detect reflected sunlight; optical cameras (IRS, Landsat); cannot work at night/through clouds', '<span class="keyword">Active sensors</span>: Emit their own energy (radar/laser); SAR, LiDAR; work day/night, all weather', 'Example active: RISAT-1 (SAR); Example passive: Cartosat-2'], conclusion: 'Both types are complementary — passive for detail in clear conditions, active for all-weather coverage.' }},
+      { id: 'q2_6', text: 'Name the stages of PSLV with propellant types.', topic: 'PSLV', answer: { intro: 'PSLV (Polar Satellite Launch Vehicle) is a 4-stage vehicle with alternating solid-liquid propulsion.', points: ['<span class="keyword">Stage 1 (PS1)</span>: Solid — HTPB (+ 6 strap-on motors in PSLV-XL)', '<span class="keyword">Stage 2 (PS2)</span>: Liquid — N₂O₄ + UDMH (Vikas engine, 800 kN)', '<span class="keyword">Stage 3 (PS3)</span>: Solid — HTPB (vacuum operation)', '<span class="keyword">Stage 4 (PS4)</span>: Liquid — MMH + MON-3 (twin engines, fine insertion)'], conclusion: 'Alternating solid-liquid stages provide optimal performance for sun-synchronous polar orbit missions.' }},
+      { id: 'q2_7', text: 'What was Chandrayaan-1\'s major discovery?', topic: 'Chandrayaan', answer: { intro: 'Chandrayaan-1 (2008) was India\'s first lunar mission, launched by PSLV-C11 to 100 km lunar orbit.', points: ['NASA\'s M3 (Moon Mineralogy Mapper) aboard Chandrayaan-1 detected <span class="keyword3">water ice</span> and hydroxyl molecules', 'Water found in permanently shadowed craters near <span class="keyword">lunar south pole</span>', 'Confirmed in 2009; validated later by multiple international missions', 'Moon Impact Probe (MIP) crashed into south pole — India 4th country to land on Moon'], conclusion: 'This discovery fundamentally changed our understanding of lunar resources and future lunar colonization potential.' }},
+      { id: 'q2_8', text: 'Why is Mangalyaan\'s cost considered remarkable?', topic: 'Mangalyaan', answer: { intro: 'Mangalyaan (MOM) is India\'s first interplanetary mission to Mars, launched in 2013.', points: ['Total cost: <span class="keyword3">~$74 million (₹450 crore)</span>', 'NASA\'s MAVEN (same launch window): $671 million — ~9× more expensive', 'Demonstrated India\'s cost-effective space engineering approach', 'Used frugal engineering: minimized components, reused existing PSLV technology, orbit-raising technique'], conclusion: 'Mangalyaan proved that space exploration need not be prohibitively expensive, opening doors for other emerging space nations.' }}
+    ],
+    five_marks: [
+      { id: 'q5_1', text: 'Explain the classification of satellites based on orbital altitude with applications.', topic: 'Classification', answer: { intro: 'Satellites are classified based on orbital altitude into LEO, MEO, GEO, SSO, and HEO, each serving distinct applications based on altitude, visibility, and orbital period.', points: ['<span class="keyword2">LEO (160–2000 km)</span>: Period 90–120 min; used for Earth observation (Cartosat), ISS, Starlink internet; low latency; high ground resolution', '<span class="keyword2">MEO (2000–35,786 km)</span>: Period 2–12 hrs; ideal for navigation systems (GPS at 20,200 km; GLONASS 19,100 km; NavIC GSO)', '<span class="keyword2">GEO (35,786 km)</span>: Period = 24 hrs; appears stationary; single satellite covers 1/3 Earth; used for communication (INSAT) and weather (Kalpana-1)', '<span class="keyword">SSO (600–800 km, polar)</span>: Consistent sun angle; ideal for optical remote sensing (IRS, Landsat); images same area at same local time daily', '<span class="keyword">HEO (Molniya)</span>: Highly elliptical; long apogee dwell over polar regions; used where GEO coverage fails (Sirius radio)'], conclusion: 'Orbital selection involves trade-offs between resolution, coverage, latency, and cost. Modern applications use multi-orbit constellations for comprehensive coverage.' }},
+      { id: 'q5_2', text: 'Describe the PSLV launch vehicle with its stages, variants, and notable missions.', topic: 'PSLV', answer: { intro: 'PSLV (Polar Satellite Launch Vehicle) is ISRO\'s workhorse 4-stage rocket, first launched successfully in 1994, designed for sun-synchronous polar orbit missions.', points: ['<span class="keyword">Stage 1</span>: PS1 solid (HTPB, 138 tons) with 6 strap-on motors (PSLV-XL)', '<span class="keyword">Stage 2</span>: PS2 liquid — Vikas engine, N₂O₄+UDMH, 800 kN thrust', '<span class="keyword">Stage 3</span>: PS3 solid — HTPB, operates in vacuum', '<span class="keyword">Stage 4</span>: PS4 liquid — MMH+MON-3, precision orbital insertion', '<span class="keyword">Variants</span>: PSLV-G (standard), PSLV-CA (no strap-ons), PSLV-XL (extended strap-ons)', '<span class="keyword">Payload</span>: 1750 kg to SSO (G); 3200 kg to LEO (XL)', '<span class="keyword3">Record</span>: 104 satellites in single launch (2017); 50+ consecutive successes'], conclusion: 'PSLV\'s exceptional reliability, flexibility, and cost-effectiveness made India a preferred launch service provider globally. Notable missions: Chandrayaan-1, Mangalyaan, AstroSat, all NavIC satellites.' }},
+      { id: 'q5_3', text: 'Compare solid, liquid, and hybrid rocket propulsion systems with advantages and disadvantages.', topic: 'Propulsion', answer: { intro: 'Rocket propulsion systems are classified by propellant state: solid, liquid, or hybrid — each with distinct characteristics, applications, and trade-offs in performance, complexity, and safety.', points: ['<span class="keyword">Solid</span>: HTPB+AP; Isp 250–300 s; simple, storable, no throttle; used in boosters (S200, PSLV Stage 1) and missiles', '<span class="keyword">Liquid</span>: N₂O₄+UDMH or LOX+LH2; Isp 310–450 s; throttleable, restartable; complex plumbing; used in upper stages (Vikas, CE-20)', '<span class="keyword">Hybrid</span>: Solid fuel (HTPB) + liquid oxidizer (N₂O); Isp 250–350 s; throttleable, safe; moderate efficiency; SpaceShipOne', '<span class="keyword">Cryogenic</span>: LOX+LH2; highest Isp 450 s; requires −253°C insulation; India\'s CE-7.5 & CE-20', 'Solid: No throttle/stop but very reliable; Liquid: Complex but precise control; Hybrid: Balance between simplicity and control', 'ISRO uses combination: Solid boosters (Stage 1) for high thrust, liquid upper stages for efficiency'], conclusion: 'Modern rockets typically combine propulsion types — solid boosters for liftoff, liquid cores for trajectory control, and cryogenic upper stages for maximum efficiency in final orbit insertion.' }},
+      { id: 'q5_4', text: 'Explain the James Webb Space Telescope — design, orbit, and scientific contributions.', topic: 'JWST', answer: { intro: 'The James Webb Space Telescope (JWST) is humanity\'s most powerful space observatory, launched December 25, 2021, designed to observe the universe in infrared wavelengths from 1.5 million km from Earth.', points: ['<span class="keyword">Mirror</span>: 6.5 m diameter; 18 hexagonal beryllium segments coated with gold; 7× Hubble collecting area', '<span class="keyword">Orbit</span>: Sun-Earth L2 Lagrange point — gravitationally stable, always in Earth\'s shadow, excellent sky coverage', '<span class="keyword">Sunshield</span>: 5-layer Kapton (tennis-court sized); maintains mirror at 40 K (−233°C) for IR sensitivity', '<span class="keyword">Wavelength</span>: 0.6–28.3 μm; sees through dust; detects red-shifted light from early universe', '<span class="keyword3">First Images</span>: July 12, 2022 — deepest infrared universe image; Carina Nebula; Stephan\'s Quintet', '<span class="keyword">CO₂ Detection</span>: First direct detection in exoplanet atmosphere (WASP-39b, 2022)', 'Observed SMACS 0723: galaxy cluster showing gravitational lensing of 4.6B year old galaxies'], conclusion: 'JWST is expected to operate for 20+ years, enabling study of the Big Bang\'s first light (400 million years post-Bang), dark matter distribution, planetary formation, and potential biosignatures on exoplanets.' }},
+      { id: 'q5_5', text: 'Describe Chandrayaan-3 mission — objectives, landing, and scientific results.', topic: 'Chandrayaan', answer: { intro: 'Chandrayaan-3 is ISRO\'s third lunar mission, designed to demonstrate India\'s capability for safe and soft lunar landing after Chandrayaan-2\'s lander failure in 2019.', points: ['<span class="keyword">Launch</span>: July 14, 2023; LVM3-M4 rocket; from SDSC SHAR', '<span class="keyword">Configuration</span>: Propulsion module + Vikram lander + Pragyan rover (no orbiter unlike C-2)', '<span class="keyword3">Landing</span>: August 23, 2023 — Shiv Shakti Point (23.5°S, 32.3°E); first successful landing near lunar south pole', '<span class="keyword">Historic</span>: India 4th nation for Moon landing; first at south pole; 1/6th cost of competitors', '<span class="keyword">Pragyan Rover</span>: 26 kg; 6-wheel; LIBS + APXS instruments; detected sulfur, oxygen, iron, Ca, Ti', '<span class="keyword">Vikram Instruments</span>: ChaSTE (thermal probe), ILSA (seismograph), RAMBHA (plasma density)', 'Confirmed sulfur at south pole — first in-situ detection; implications for lunar resource utilization'], conclusion: 'Chandrayaan-3\'s success validated India\'s deep-space mission design philosophy. The south pole region\'s water ice and mineral resources make it crucial for future lunar colonization, positioning India as a key player in the Artemis era.' }},
+      { id: 'q5_6', text: 'Explain LVM3 (GSLV Mk III) with focus on its stages and the significance of CE-20 cryogenic engine.', topic: 'LVM3', answer: { intro: 'LVM3 (Launch Vehicle Mark 3) is ISRO\'s most powerful operational rocket, designed to launch 4-tonne satellites to GTO and support the Gaganyaan human spaceflight mission.', points: ['<span class="keyword">S200 Strap-ons</span>: 2 solid boosters (205 t each, HTPB); largest Indian solid motors; ignite at liftoff; 5150 kN each', '<span class="keyword">L110 Core</span>: Liquid stage; 2 Vikas engines; N₂O₄+UDMH; 110 tons; 1598 kN total thrust', '<span class="keyword2">C25 Stage</span>: Cryogenic upper stage; CE-20 engine; LOX+LH2; 200 kN', '<span class="keyword">CE-20 Significance</span>: Staged combustion cycle (more efficient than gas-generator); 200 kN — most powerful Indian cryo; LOX-rich preburner drives turbopump', 'Payload: 4 tonnes to GTO; 8 tonnes to LEO', '<span class="keyword3">Missions</span>: Chandrayaan-3 (2023), OneWeb (commercial), GSAT-19, GSAT-29', 'Gaganyaan: Will carry Crew Module with 3 Vyomanauts to 400 km LEO'], conclusion: 'LVM3 places India in the heavy-lift launch market. CE-20\'s staged combustion cycle represents the pinnacle of Indian propulsion technology, reflecting 15+ years of cryogenic R&D since CE-7.5.' }}
+    ],
+    seven_marks: [
+      { id: 'q7_1', text: 'Write a detailed note on India\'s space programme — from inception to Chandrayaan-3 and Gaganyaan.', topic: 'History & India', answer: { intro: 'India\'s space programme, managed by ISRO (Indian Space Research Organisation, established 1969), has evolved from a fledgling program in the 1960s to a world-class space power capable of interplanetary missions, human spaceflight, and commercial launches.', points: ['<span class="keyword2">Foundation (1960s–70s)</span>: Vikram Sarabhai\'s vision; ISRO established 1969; first sounding rocket (Nike Apache) from Thumba (1963); first Indian satellite Aryabhata launched by USSR (1975)', '<span class="keyword2">Launch Vehicle Era (1980s)</span>: SLV-3 (1980) — first Indian satellite launch vehicle; Rohini satellite; ASLV (1987–92) — partially successful', '<span class="keyword2">PSLV (1994)</span>: Third generation; first success Oct 1994; 50+ consecutive successes; launched Chandrayaan-1, Mangalyaan; 104-satellite record (2017)', '<span class="keyword2">GSLV/Cryo (2001–2014)</span>: Indigenous cryogenic engine CE-7.5 after USA denied technology; first successful cryo 2014 (GSLV-D5)', '<span class="keyword2">Chandrayaan-1 (2008)</span>: Discovered water ice on Moon; India 4th to land on Moon (MIP)', '<span class="keyword2">Mangalyaan (2013–14)</span>: First Asian Mars mission; cheapest Mars mission ($74M); 8-year operation', '<span class="keyword2">LVM3/CE-20 (2017)</span>: Heavy lift capability; Chandrayaan-3 launcher; CE-20 staged combustion', '<span class="keyword3">Chandrayaan-3 (2023)</span>: First soft landing near lunar south pole; Vikram+Pragyan; detected sulfur', '<span class="keyword3">Gaganyaan (upcoming)</span>: First Indian human spaceflight; 3 Vyomanauts; 400 km LEO; LVM3', 'Commercial: NSIL (NewSpace India Ltd); OneWeb launches; Arianespace competition; India\'s share: 2% of $400B space economy'], conclusion: 'ISRO\'s journey embodies frugal innovation — achieving world-class results with minimal budgets. India is now a strategic partner in global space activities, participating in Artemis discussions, BRICS space collaboration, and emerging as an affordable commercial launch provider. The Gaganyaan mission will cement India\'s status as a complete space power.' }},
+      { id: 'q7_2', text: 'Explain cryogenic rocket engines in detail — working principle, challenges, and India\'s achievements.', topic: 'Cryogenic', answer: { intro: 'Cryogenic rocket engines use propellants stored at extremely low temperatures — Liquid Oxygen (LOX, −183°C) and Liquid Hydrogen (LH2, −253°C). They offer the highest specific impulse (~450 s) of any chemical propellant, making them indispensable for GTO missions.', points: ['<span class="keyword2">Why Cryogenic?</span>: LOX+LH2 produce only water (H₂O) as exhaust — clean combustion; energy released 13.4 MJ/kg — highest chemical energy; Isp ~450 s vs 310 s storable', '<span class="keyword">Working Principle</span>: Turbopump draws LOX and LH2 from tanks at cryogenic temps → pre-burner/gas generator drives turbopump → main injector atomizes propellants → combustion at 3300°C in chamber → nozzle expansion → thrust', '<span class="keyword">Engine Cycles</span>: Gas-Generator (CE-7.5): simple, bleed-off gas powers turbopump; Staged Combustion (CE-20): all propellants pass through preburner first — more efficient, higher pressure', '<span class="keyword">Technical Challenges</span>: (1) Insulation — MLI blankets, vacuum jacketing; (2) Pre-cooling lines before engine start; (3) Cavitation in turbopumps at cryogenic temps; (4) Boil-off during storage; (5) Materials — must not become brittle at −253°C (use SS 304L, Inconel)', '<span class="keyword3">India\'s Journey</span>: 1992 — USA denied KVD-1 technology transfer citing MTCR; ISRO/LPSC began indigenous CE-7.5 development; 7 failed GSLV attempts (cryo-related) 2001–2010; Feb 5, 2014 — GSLV-D5: first success with indigenous CE-7.5 (historic achievement)', '<span class="keyword3">CE-20</span>: Developed for LVM3; 200 kN thrust; staged combustion cycle; LOX-rich preburner; throttleable 67–100%; first flight June 5, 2017; qualification test: 800+ sec (designed for 640 sec)', 'Cryogenic club: USA, Russia, France/ESA, China, Japan, India — strategic technology, not sold to others'], conclusion: 'India\'s cryogenic engine programme represents one of ISRO\'s greatest technological achievements. Denied access, ISRO spent over a decade developing what took others 30+ years. Today, India\'s CE-20 rivals contemporary world-class engines in performance, placing India firmly in the elite cryogenic club and enabling future heavy-lift and human spaceflight missions.' }},
+      { id: 'q7_3', text: 'Give a comparative analysis of PSLV, GSLV, and LVM3 launch vehicles with stages, payload, and missions.', topic: 'Launch Vehicles', answer: { intro: 'ISRO operates three primary launch vehicles — PSLV, GSLV, and LVM3 — each addressing different payload and orbital requirements, representing three generations of Indian launch vehicle technology.', points: ['<span class="keyword2">PSLV (1994)</span>: 4 stages (Solid-Liquid-Solid-Liquid); HTPB + Vikas + HTPB + MMH/MON; Payload 1750 kg SSO / 3200 kg LEO; Variants: G, CA, XL; 50+ consecutive successes; Missions: Chandrayaan-1, Mangalyaan, NavIC, AstroSat', '<span class="keyword2">GSLV (2001)</span>: 3 stages; S125 solid core + L40 liquid strap-ons + CUS cryogenic (CE-7.5, 73.5 kN); Payload 2500 kg GTO / 5000 kg LEO; Initially used Russian KVD-1 cryo; indigenous CE-7.5 from 2014; Missions: GSAT series, INSAT-3DR, GSAT-6', '<span class="keyword2">LVM3 (2014/2017)</span>: 3 stages; S200 solid strap-ons + L110 liquid core + C25 cryogenic (CE-20, 200 kN); Payload 4000 kg GTO / 8000 kg LEO; Most powerful Indian rocket; Missions: Chandrayaan-3, OneWeb (commercial), GSAT-29, Gaganyaan (upcoming)', '<span class="keyword">Key Differences</span>: PSLV = reliability workhorse (SSO/LEO); GSLV = medium GTO; LVM3 = heavy GTO + human spaceflight', '<span class="keyword">Engine Evolution</span>: PS2/L40 Vikas (800 kN storable) → CE-7.5 (73.5 kN, gas-gen cryo) → CE-20 (200 kN, staged combustion cryo)', '<span class="keyword3">Payload Comparison</span>: PSLV-XL LEO: 3.2 t | GSLV-Mk2 GTO: 2.5 t | LVM3 GTO: 4.0 t | LVM3 LEO: 8.0 t', 'Cost: PSLV ~$25–35M | GSLV ~$50–70M | LVM3 ~$80–100M | Falcon 9 ~$67M (commercial competitor)'], conclusion: 'ISRO\'s three-rocket family covers the complete spectrum from small Earth observation to heavy communication satellites and future human spaceflight. The progression from PSLV to LVM3 reflects India\'s systematic development of indigenous rocket technologies, culminating in CE-20\'s staged combustion cycle that rivals contemporary world-class engines.' }},
+      { id: 'q7_4', text: 'Discuss the Hubble Space Telescope and James Webb Space Telescope — design, discoveries, and comparison.', topic: 'HST & JWST', answer: { intro: 'The Hubble Space Telescope (1990) and James Webb Space Telescope (2021) represent two generations of space-based observatories that have fundamentally transformed humanity\'s understanding of the cosmos.', points: ['<span class="keyword2">HST — Design</span>: 2.4 m glass mirror; LEO 547 km; UV to NIR wavelengths; Cassegrain telescope; instruments: ACS, WFC3, COS, STIS', '<span class="keyword2">HST — Challenge & Fix</span>: Launched with spherical aberration (2.2 μm flaw); 1993 SM1: COSTAR corrective optics installed; transformed into precision instrument; 5 servicing missions total (1993–2009)', '<span class="keyword2">HST — Discoveries</span>: Age of universe 13.8 Gyr; dark energy (accelerating expansion, Nobel 2011); black holes in all major galaxies; Hubble Deep Field — 3000+ galaxies in tiny patch; exoplanet atmosphere detection', '<span class="keyword2">JWST — Design</span>: 6.5 m beryllium+gold mirror (18 segments); Sun-Earth L2 (1.5M km); near to mid-IR (0.6–28.3 μm); deployed from Ariane 5; 344-step deployment sequence', '<span class="keyword2">JWST — Innovation</span>: 5-layer Kapton sunshield (tennis court size) → 40 K temperature; impossible to service; designed for 20+ year life with fuel for 10+ years', '<span class="keyword3">JWST — Discoveries</span>: Deepest infrared image of universe (Jul 2022); CO₂ in exoplanet atmosphere WASP-39b; most distant galaxies (z>13, <400 Myr after Big Bang); stellar nurseries in Carina Nebula', '<span class="keyword">Comparison</span>: Mirror: 2.4 m vs 6.5 m | Orbit: LEO vs L2 | Wavelength: optical vs IR | Serviceable: Yes vs No | Cost: $1.5B vs $10B | Power: 100× better'], conclusion: 'HST democratized astronomy and remains scientifically productive after 34 years. JWST, 100× more powerful, will probe the cosmic dark ages — the era when the first stars ignited 400 million years after the Big Bang. Together, they span from ultraviolet to mid-infrared, providing complementary views of the universe that no single telescope could achieve.' }}
+    ]
+  }
+};
+
+// ================================================================
+// APP STATE
+// ================================================================
+const STATE = {
+  examMode: false,
+  bookmarks: JSON.parse(localStorage.getItem('space_bookmarks') || '{"topics":[],"questions":[]}'),
+  completed: JSON.parse(localStorage.getItem('space_completed') || '[]'),
+  fcState: {},  // per topic flashcard index + flipped
+  activeTab: 'topics',
+  searchQuery: ''
+};
+
+// Initialize fcState
+Object.keys(DATA.flashcards).forEach(k => { STATE.fcState[k] = { idx: 0, flipped: false }; });
+
+// ================================================================
+// PERSISTENCE
+// ================================================================
+function saveBookmarks() { localStorage.setItem('space_bookmarks', JSON.stringify(STATE.bookmarks)); }
+function saveCompleted() { localStorage.setItem('space_completed', JSON.stringify(STATE.completed)); }
+
+// ================================================================
+// PROGRESS
+// ================================================================
+function updateProgress() {
+  const total = Object.keys(DATA.topics).length;
+  const done = STATE.completed.length;
+  const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('prog-text').textContent = pct + '%';
+}
+
+// ================================================================
+// RENDER TOPICS
+// ================================================================
+const GROUP_LABELS = {
+  foundations: '🌐 Foundations of Space Technology',
+  satellites: '🛰️ Satellite Fundamentals',
+  satellite_types: '📡 Satellite Types by Function',
+  launch_vehicles: '🚀 Launch Vehicles',
+  propulsion: '🔥 Rocket Propulsion Systems',
+  case_studies: '🔬 Case Studies & Missions'
+};
+
+function renderTopics() {
+  const container = document.getElementById('topics-container');
+  const groups = {};
+  Object.values(DATA.topics).forEach(t => {
+    if (!groups[t.group]) groups[t.group] = [];
+    groups[t.group].push(t);
+  });
+
+  let html = '';
+  Object.entries(groups).forEach(([g, topics]) => {
+    html += `<div class="topic-group">
+      <div class="group-label">${GROUP_LABELS[g] || g}</div>
+      <div class="topics-grid">`;
+    topics.forEach(t => {
+      const done = STATE.completed.includes(t.id);
+      const bm = STATE.bookmarks.topics.includes(t.id);
+      html += `<div class="topic-card ${done?'completed':''} ${bm?'bookmarked':''}" data-id="${t.id}">
+        <div class="card-header">
+          <div class="card-icon">${t.icon}</div>
+          <div>
+            <div class="card-title">${t.title}</div>
+            <div class="card-subtitle">${t.subtitle}</div>
+          </div>
+        </div>
+        <div class="card-tags">${t.tags.map(tag=>`<span class="tag">${tag}</span>`).join('')}</div>
+        <div class="card-actions">
+          <button class="check-btn ${done?'done':''}" data-check="${t.id}" title="Mark complete">${done?'✓':''}</button>
+          <button class="bm-btn ${bm?'saved':''}" data-bm="${t.id}" title="Bookmark">★</button>
+          <span class="card-label">CLICK TO STUDY →</span>
+        </div>
+      </div>`;
+    });
+    html += '</div></div>';
+  });
+  container.innerHTML = html;
+
+  // Events
+  container.querySelectorAll('.topic-card').forEach(card => {
+    card.addEventListener('click', (e) => {
+      if (e.target.closest('.check-btn') || e.target.closest('.bm-btn')) return;
+      openTopicModal(card.dataset.id);
+    });
+  });
+  container.querySelectorAll('.check-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => { e.stopPropagation(); toggleComplete(btn.dataset.check); });
+  });
+  container.querySelectorAll('.bm-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => { e.stopPropagation(); toggleBookmarkTopic(btn.dataset.bm); });
+  });
+}
+
+function toggleComplete(id) {
+  const idx = STATE.completed.indexOf(id);
+  if (idx === -1) STATE.completed.push(id);
+  else STATE.completed.splice(idx, 1);
+  saveCompleted();
+  updateProgress();
+  renderTopics();
+  renderBookmarks();
+}
+
+function toggleBookmarkTopic(id) {
+  const idx = STATE.bookmarks.topics.indexOf(id);
+  if (idx === -1) STATE.bookmarks.topics.push(id);
+  else STATE.bookmarks.topics.splice(idx, 1);
+  saveBookmarks();
+  renderTopics();
+  renderBookmarks();
+}
+
+// ================================================================
+// TOPIC MODAL
+// ================================================================
+function openTopicModal(id) {
+  const t = DATA.topics[id];
+  if (!t) return;
+  const examMode = STATE.examMode;
+  let html = `
+    <div class="modal-header">
+      <div class="modal-icon">${t.icon}</div>
+      <div class="modal-title-wrap">
+        <div class="modal-title">${t.title}</div>
+        <div class="modal-subtitle">${t.subtitle}</div>
+      </div>
+      <button class="modal-close" onclick="closeModal('topic-modal')">✕</button>
+    </div>
+    <div class="modal-body">`;
+
+  if (!examMode) {
+    html += `<div class="modal-section">
+      <div class="modal-section-title">DEFINITION</div>
+      <div class="modal-definition">${t.definition}</div>
+    </div>
+    <div class="modal-section">
+      <div class="modal-section-title">KEY POINTS</div>
+      <ul class="modal-points">
+        ${t.points.map(p=>`<li>${p}</li>`).join('')}
+      </ul>
+    </div>`;
+  } else {
+    html += `<div class="modal-section">
+      <div class="modal-section-title">⚡ EXAM DEFINITION</div>
+      <div class="modal-definition">${t.definition}</div>
+    </div>`;
+  }
+
+  if (t.examTable) {
+    html += `<div class="modal-section">
+      <div class="modal-section-title">📊 COMPARISON TABLE</div>
+      <table class="data-table">
+        <thead><tr>${t.examTable.headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead>
+        <tbody>${t.examTable.rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>
+      </table>
+    </div>`;
+  }
+
+  html += `<div class="modal-section">
+    <div class="modal-section-title">🔑 EXAM KEYWORDS</div>
+    <div class="exam-keywords">
+      ${t.keywords.map(k=>`<span class="ek">${k}</span>`).join('')}
+    </div>
+  </div>
+  </div>`;
+
+  document.getElementById('topic-modal-content').innerHTML = html;
+  document.getElementById('topic-modal').classList.add('open');
+}
+
+// ================================================================
+// QUESTION MODAL
+// ================================================================
+function openQuestionModal(id) {
+  let q = null;
+  ['two_marks','five_marks','seven_marks'].forEach(cat => {
+    const found = DATA.questions[cat].find(x => x.id === id);
+    if (found) q = found;
+  });
+  if (!q) return;
+
+  const marks = id.startsWith('q2') ? 2 : id.startsWith('q5') ? 5 : 7;
+  const markColor = marks === 2 ? 'var(--green)' : marks === 5 ? 'var(--gold)' : 'var(--red)';
+
+  let html = `
+    <div class="modal-header">
+      <div class="modal-icon">📝</div>
+      <div class="modal-title-wrap">
+        <div class="modal-title">${q.text}</div>
+        <div class="modal-subtitle" style="color:${markColor}">${marks} Marks | Topic: ${q.topic}</div>
+      </div>
+      <button class="modal-close" onclick="closeModal('question-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="ans-step">
+        <div class="ans-step-label">INTRODUCTION</div>
+        <p>${q.answer.intro}</p>
+      </div>
+      <div class="ans-step">
+        <div class="ans-step-label">MAIN CONTENT</div>
+        <ul>${q.answer.points.map(p=>`<li>${p}</li>`).join('')}</ul>
+      </div>
+      <div class="ans-step">
+        <div class="ans-step-label">CONCLUSION</div>
+        <p>${q.answer.conclusion}</p>
+      </div>
+    </div>`;
+
+  document.getElementById('question-modal-content').innerHTML = html;
+  document.getElementById('question-modal').classList.add('open');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+// Close on overlay click
+document.getElementById('topic-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal('topic-modal');
+});
+document.getElementById('question-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal('question-modal');
+});
+
+// ================================================================
+// RENDER FLASHCARDS
+// ================================================================
+function renderFlashcards() {
+  const container = document.getElementById('flashcards-container');
+  let html = '';
+  const groups = {};
+  Object.values(DATA.topics).forEach(t => {
+    if (!groups[t.group]) groups[t.group] = [];
+    groups[t.group].push(t);
+  });
+  Object.entries(groups).forEach(([g, topics]) => {
+    html += `<div class="flashcard-section">
+      <div class="group-label">${GROUP_LABELS[g] || g}</div>`;
+    topics.forEach(t => {
+      const cards = DATA.flashcards[t.id];
+      if (!cards || cards.length === 0) return;
+      const state = STATE.fcState[t.id] || { idx: 0, flipped: false };
+      const card = cards[state.idx];
+      html += `<div class="flashcard-section" style="margin-bottom:1.5rem;">
+        <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:0.75rem;">
+          <span style="font-size:1.2rem;">${t.icon}</span>
+          <span class="fc-topic-title">${t.title}</span>
+          <span class="fc-count">${state.idx + 1}/${cards.length}</span>
+        </div>
+        <div class="fc-scene" data-topic="${t.id}">
+          <div class="fc-card-inner ${state.flipped ? 'flipped' : ''}" onclick="flipFC('${t.id}')">
+            <div class="fc-front">
+              <div class="fc-label">QUESTION — CLICK TO FLIP</div>
+              <div class="fc-question">${card.q}</div>
+              <div class="fc-hint">🖱 Click to reveal answer</div>
+            </div>
+            <div class="fc-back">
+              <div class="fc-label">ANSWER</div>
+              <div class="fc-answer">${card.a}</div>
+            </div>
+          </div>
+        </div>
+        <div class="fc-nav">
+          <button class="fc-btn" onclick="prevFC('${t.id}')">← Prev</button>
+          <span class="fc-counter" id="fc-counter-${t.id}">${state.idx + 1} / ${cards.length}</span>
+          <button class="fc-btn" onclick="nextFC('${t.id}')">Next →</button>
+        </div>
+      </div>`;
+    });
+    html += '</div>';
+  });
+  container.innerHTML = html;
+}
+
+function flipFC(topicId) {
+  if (!STATE.fcState[topicId]) STATE.fcState[topicId] = { idx: 0, flipped: false };
+  STATE.fcState[topicId].flipped = !STATE.fcState[topicId].flipped;
+  const inner = document.querySelector(`.fc-scene[data-topic="${topicId}"] .fc-card-inner`);
+  if (inner) inner.classList.toggle('flipped');
+}
+
+function nextFC(topicId) {
+  const cards = DATA.flashcards[topicId];
+  if (!cards) return;
+  if (!STATE.fcState[topicId]) STATE.fcState[topicId] = { idx: 0, flipped: false };
+  STATE.fcState[topicId].idx = (STATE.fcState[topicId].idx + 1) % cards.length;
+  STATE.fcState[topicId].flipped = false;
+  updateFCCard(topicId);
+}
+
+function prevFC(topicId) {
+  const cards = DATA.flashcards[topicId];
+  if (!cards) return;
+  if (!STATE.fcState[topicId]) STATE.fcState[topicId] = { idx: 0, flipped: false };
+  STATE.fcState[topicId].idx = (STATE.fcState[topicId].idx - 1 + cards.length) % cards.length;
+  STATE.fcState[topicId].flipped = false;
+  updateFCCard(topicId);
+}
+
+function updateFCCard(topicId) {
+  const cards = DATA.flashcards[topicId];
+  const state = STATE.fcState[topicId];
+  const card = cards[state.idx];
+  const scene = document.querySelector(`.fc-scene[data-topic="${topicId}"]`);
+  if (!scene) return;
+  const inner = scene.querySelector('.fc-card-inner');
+  if (!inner) return;
+  inner.classList.remove('flipped');
+  inner.querySelector('.fc-question').textContent = card.q;
+  inner.querySelector('.fc-answer').textContent = card.a;
+  const counter = document.getElementById(`fc-counter-${topicId}`);
+  if (counter) counter.textContent = `${state.idx + 1} / ${cards.length}`;
+  const topCount = scene.previousElementSibling ? scene.previousElementSibling.querySelector('.fc-count') : null;
+  // update count in header
+  const allCounts = document.querySelectorAll(`[data-topic="${topicId}"]`);
+}
+
+// ================================================================
+// RENDER QUESTIONS
+// ================================================================
+function renderQuestions() {
+  const container = document.getElementById('questions-container');
+  const categories = [
+    { key: 'two_marks', label: '2 MARKS', cls: 'q-cat-2', marks: 2 },
+    { key: 'five_marks', label: '5 MARKS', cls: 'q-cat-5', marks: 5 },
+    { key: 'seven_marks', label: '7 MARKS', cls: 'q-cat-7', marks: 7 }
+  ];
+  let html = '';
+  categories.forEach(cat => {
+    html += `<div class="q-section">
+      <div class="q-category-label ${cat.cls}">${cat.marks === 2 ? '🟢' : cat.marks === 5 ? '🟡' : '🔴'} ${cat.label} QUESTIONS</div>
+      <div class="q-list">`;
+    DATA.questions[cat.key].forEach((q, i) => {
+      const bm = STATE.bookmarks.questions.includes(q.id);
+      html += `<div class="q-item" onclick="openQuestionModal('${q.id}')">
+        <span class="q-num">Q${i+1}</span>
+        <span class="q-text">${q.text}</span>
+        <span class="q-bm ${bm?'saved':''}" onclick="event.stopPropagation();toggleBookmarkQ('${q.id}')" title="Bookmark">★</span>
+        <span class="q-arrow">›</span>
+      </div>`;
+    });
+    html += '</div></div>';
+  });
+  container.innerHTML = html;
+}
+
+function toggleBookmarkQ(id) {
+  const idx = STATE.bookmarks.questions.indexOf(id);
+  if (idx === -1) STATE.bookmarks.questions.push(id);
+  else STATE.bookmarks.questions.splice(idx, 1);
+  saveBookmarks();
+  renderQuestions();
+  renderBookmarks();
+}
+
+// ================================================================
+// RENDER BOOKMARKS
+// ================================================================
+function renderBookmarks() {
+  const container = document.getElementById('bookmarks-container');
+  const topicBMs = STATE.bookmarks.topics;
+  const qBMs = STATE.bookmarks.questions;
+  if (topicBMs.length === 0 && qBMs.length === 0) {
+    container.innerHTML = `<div class="bm-empty">⭐ No bookmarks yet.<br>Click ★ on any topic or question to save it here.</div>`;
+    return;
+  }
+  let html = '<div class="bm-grid">';
+  topicBMs.forEach(id => {
+    const t = DATA.topics[id];
+    if (!t) return;
+    html += `<div class="bm-item" onclick="openTopicModal('${id}')">
+      <div class="bm-item-type">TOPIC</div>
+      <div style="font-size:1.25rem;margin-bottom:0.4rem;">${t.icon}</div>
+      <div class="bm-item-title">${t.title}</div>
+      <div style="font-size:0.75rem;color:var(--text3);margin-top:0.4rem;">${t.subtitle}</div>
+    </div>`;
+  });
+  qBMs.forEach(id => {
+    let q = null, marks = '';
+    if (DATA.questions.two_marks.find(x=>x.id===id)) { q = DATA.questions.two_marks.find(x=>x.id===id); marks = '2M'; }
+    if (DATA.questions.five_marks.find(x=>x.id===id)) { q = DATA.questions.five_marks.find(x=>x.id===id); marks = '5M'; }
+    if (DATA.questions.seven_marks.find(x=>x.id===id)) { q = DATA.questions.seven_marks.find(x=>x.id===id); marks = '7M'; }
+    if (!q) return;
+    html += `<div class="bm-item" onclick="openQuestionModal('${id}')">
+      <div class="bm-item-type">QUESTION · ${marks}</div>
+      <div style="font-size:0.85rem;color:var(--text);margin-top:0.4rem;line-height:1.4;">${q.text}</div>
+    </div>`;
+  });
+  html += '</div>';
+  container.innerHTML = html;
+}
+
+// ================================================================
+// EXAM MODE
+// ================================================================
+const EXAM_DEFS = [
+  { term: 'Sputnik 1', def: 'First artificial satellite (USSR, Oct 4, 1957); triggered Space Race' },
+  { term: 'GEO Altitude', def: '35,786 km; orbital period = 24 hours; appears stationary' },
+  { term: 'PSLV Stages', def: 'Solid(PS1) → Liquid(PS2) → Solid(PS3) → Liquid(PS4)' },
+  { term: 'Cryogenic Isp', def: '~450 seconds (LOX+LH2); highest of chemical propellants' },
+  { term: 'NavIC', def: '8 satellites (3 GEO + 5 GSO); accuracy ≤20 m; India + 1500 km' },
+  { term: 'Mangalyaan Cost', def: '$74 million; cheapest Mars mission; first Asian Mars orbiter' },
+  { term: 'Chandrayaan-3', def: 'Landed Aug 23, 2023; Shiv Shakti Point; detected sulfur at south pole' },
+  { term: 'JWST Mirror', def: '6.5 m beryllium+gold; L2 orbit (1.5M km); 40 K operating temp' },
+  { term: 'CE-20 Engine', def: '200 kN; staged combustion; LOX+LH2; LVM3 C25 stage' },
+  { term: 'LVM3 Payload', def: '4000 kg to GTO; 8000 kg to LEO; Gaganyaan human mission' },
+  { term: 'Hubble Mirror', def: '2.4 m; spherical aberration fixed 1993 by COSTAR (SM1)' },
+  { term: 'NDVI', def: '(NIR-Red)/(NIR+Red); vegetation health index; 0.6-1.0 = dense vegetation' },
+  { term: 'LOX Temperature', def: '−183°C; LH2 = −253°C (near absolute zero)' },
+  { term: 'Trilateration', def: 'GPS positioning from 4+ satellite distances; measures signal travel time' },
+  { term: 'HTPB', def: 'Hydroxyl-Terminated Polybutadiene; solid rocket fuel+binder' },
+];
+
+const EXAM_TABLES_HTML = `
+<div class="exam-card">
+  <div class="exam-card-title">🚀 LAUNCH VEHICLE COMPARISON</div>
+  <table class="data-table">
+    <thead><tr><th>Vehicle</th><th>Stages</th><th>Payload (GTO)</th><th>Payload (LEO)</th><th>Key Engine</th></tr></thead>
+    <tbody>
+      <tr><td>PSLV-XL</td><td>4 (S-L-S-L)</td><td>—</td><td>3200 kg</td><td>Vikas (PS2)</td></tr>
+      <tr><td>GSLV Mk II</td><td>3 (S+L/CE-7.5)</td><td>2500 kg</td><td>5000 kg</td><td>CE-7.5</td></tr>
+      <tr><td>LVM3</td><td>3 (S200+L110+C25)</td><td>4000 kg</td><td>8000 kg</td><td>CE-20</td></tr>
+      <tr><td>Falcon 9</td><td>2 (Reusable)</td><td>8300 kg</td><td>22800 kg</td><td>Merlin</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="exam-card">
+  <div class="exam-card-title">⚗️ PROPULSION COMPARISON</div>
+  <table class="data-table">
+    <thead><tr><th>Type</th><th>Isp (s)</th><th>Throttle</th><th>Restart</th><th>Storage</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td>Solid</td><td>250–300</td><td>No</td><td>No</td><td>Excellent</td><td>PS1, S200</td></tr>
+      <tr><td>Storable Liquid</td><td>310–330</td><td>Yes</td><td>Yes</td><td>Good</td><td>Vikas</td></tr>
+      <tr><td>Hybrid</td><td>250–350</td><td>Yes</td><td>Yes</td><td>Good</td><td>SpaceShipOne</td></tr>
+      <tr><td>Cryogenic</td><td>440–460</td><td>Yes</td><td>Yes</td><td>Poor</td><td>CE-20</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="exam-card">
+  <div class="exam-card-title">🌐 GNSS SYSTEMS</div>
+  <table class="data-table">
+    <thead><tr><th>System</th><th>Country</th><th>Sats</th><th>Orbit</th><th>Coverage</th></tr></thead>
+    <tbody>
+      <tr><td>GPS</td><td>USA</td><td>24+</td><td>MEO 20,200 km</td><td>Global</td></tr>
+      <tr><td>GLONASS</td><td>Russia</td><td>24</td><td>MEO 19,100 km</td><td>Global</td></tr>
+      <tr><td>Galileo</td><td>EU</td><td>30</td><td>MEO 23,222 km</td><td>Global</td></tr>
+      <tr><td>BeiDou</td><td>China</td><td>35</td><td>MEO/GEO/IGSO</td><td>Global</td></tr>
+      <tr><td>NavIC</td><td>India</td><td>8</td><td>GEO+GSO</td><td>Regional</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="exam-card">
+  <div class="exam-card-title">🔭 HUBBLE vs JWST</div>
+  <table class="data-table">
+    <thead><tr><th>Parameter</th><th>Hubble</th><th>JWST</th></tr></thead>
+    <tbody>
+      <tr><td>Launch</td><td>1990</td><td>2021</td></tr>
+      <tr><td>Mirror</td><td>2.4 m glass</td><td>6.5 m beryllium+gold</td></tr>
+      <tr><td>Wavelength</td><td>UV to NIR</td><td>Visible to mid-IR</td></tr>
+      <tr><td>Orbit</td><td>LEO 547 km</td><td>L2 1.5M km</td></tr>
+      <tr><td>Temperature</td><td>Ambient</td><td>40 K (−233°C)</td></tr>
+      <tr><td>Serviceable</td><td>Yes (5×)</td><td>No</td></tr>
+    </tbody>
+  </table>
+</div>`;
+
+function renderExamOverlay() {
+  const existing = document.getElementById('exam-overlay');
+  if (existing) { existing.remove(); return; }
+
+  const div = document.createElement('div');
+  div.id = 'exam-overlay';
+  div.style.cssText = `
+    position:fixed;inset:0;z-index:200;
+    background:rgba(2,4,8,0.96);backdrop-filter:blur(20px);
+    overflow-y:auto;padding:2rem;
+    border:1px solid rgba(245,200,66,0.3);
+  `;
+  div.innerHTML = `
+    <div style="max-width:900px;margin:0 auto;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem;">
+        <div style="font-family:'Orbitron',sans-serif;font-size:1.25rem;color:var(--gold);letter-spacing:2px;">⚡ EXAM MODE — QUICK REFERENCE</div>
+        <button onclick="document.getElementById('exam-overlay').remove();document.getElementById('exam-toggle').classList.remove('on');STATE.examMode=false;" style="background:rgba(245,200,66,0.1);border:1px solid var(--gold);color:var(--gold);padding:0.4rem 1rem;border-radius:6px;cursor:pointer;font-family:'Orbitron',sans-serif;font-size:0.75rem;">✕ CLOSE</button>
+      </div>
+      <div class="exam-card">
+        <div class="exam-card-title">📖 KEY DEFINITIONS & FACTS</div>
+        <div class="def-grid">
+          ${EXAM_DEFS.map(d=>`<div class="def-term">${d.term}</div><div class="def-val">${d.def}</div>`).join('')}
+        </div>
+      </div>
+      ${EXAM_TABLES_HTML}
+    </div>`;
+  document.body.appendChild(div);
+}
+
+document.getElementById('exam-toggle').addEventListener('click', function() {
+  STATE.examMode = !STATE.examMode;
+  this.classList.toggle('on', STATE.examMode);
+  if (STATE.examMode) renderExamOverlay();
+  else { const ov = document.getElementById('exam-overlay'); if(ov) ov.remove(); }
+});
+
+// ================================================================
+// TABS
+// ================================================================
+document.querySelectorAll('.nav-tab').forEach(tab => {
+  tab.addEventListener('click', function() {
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    this.classList.add('active');
+    const tabId = this.dataset.tab;
+    document.getElementById(`tab-${tabId}`).classList.add('active');
+    STATE.activeTab = tabId;
+    if (tabId === 'flashcards') renderFlashcards();
+    if (tabId === 'bookmarks') renderBookmarks();
+    // Hide search results
+    document.getElementById('search-results').classList.remove('visible');
+    document.getElementById('search-input').value = '';
+  });
+});
+
+// ================================================================
+// SEARCH
+// ================================================================
+document.getElementById('search-input').addEventListener('input', function() {
+  const q = this.value.trim().toLowerCase();
+  const srDiv = document.getElementById('search-results');
+  const srList = document.getElementById('search-list');
+  const srCount = document.getElementById('search-count');
+
+  if (q.length < 2) {
+    srDiv.classList.remove('visible');
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('hidden'));
+    // restore active tab
+    document.getElementById(`tab-${STATE.activeTab}`).classList.add('active');
+    return;
+  }
+
+  srDiv.classList.add('visible');
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+
+  const results = [];
+
+  // Search topics
+  Object.values(DATA.topics).forEach(t => {
+    const searchStr = (t.title + ' ' + t.subtitle + ' ' + t.definition + ' ' + t.keywords.join(' ')).toLowerCase();
+    if (searchStr.includes(q)) {
+      results.push({ type: 'TOPIC', title: t.title, id: t.id, icon: t.icon, action: () => openTopicModal(t.id) });
+    }
+  });
+
+  // Search questions
+  ['two_marks','five_marks','seven_marks'].forEach(cat => {
+    DATA.questions[cat].forEach(question => {
+      if (question.text.toLowerCase().includes(q) || question.topic.toLowerCase().includes(q)) {
+        const marks = cat === 'two_marks' ? '2M' : cat === 'five_marks' ? '5M' : '7M';
+        results.push({ type: `QUESTION · ${marks}`, title: question.text, id: question.id, icon: '📝', action: () => openQuestionModal(question.id) });
+      }
+    });
+  });
+
+  if (results.length === 0) {
+    srList.innerHTML = `<div style="text-align:center;padding:2rem;color:var(--text3);">No results for "<strong>${q}</strong>"</div>`;
+    srCount.textContent = '0 results';
+    return;
+  }
+
+  srCount.textContent = `${results.length} result${results.length!==1?'s':''}`;
+
+  const highlight = (text, query) => {
+    const re = new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})`, 'gi');
+    return text.replace(re, '<mark>$1</mark>');
+  };
+
+  srList.innerHTML = results.map(r => `
+    <div class="sr-item" onclick="this._action()">
+      <div class="sr-type">${r.icon} ${r.type}</div>
+      <div class="sr-title">${highlight(r.title, q)}</div>
+    </div>
+  `).join('');
+
+  // Attach actions
+  srList.querySelectorAll('.sr-item').forEach((el, i) => {
+    el._action = results[i].action;
+  });
+});
+
+// ================================================================
+// STARFIELD
+// ================================================================
+(function() {
+  const canvas = document.getElementById('stars-canvas');
+  const ctx = canvas.getContext('2d');
+  let stars = [];
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  function init() {
+    stars = [];
+    for (let i = 0; i < 200; i++) {
+      stars.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.5 + 0.2,
+        a: Math.random(),
+        speed: Math.random() * 0.003 + 0.001,
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+  }
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const t = Date.now() * 0.001;
+    stars.forEach(s => {
+      const alpha = s.a * (0.5 + 0.5 * Math.sin(t * s.speed * 60 + s.phase));
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(200,220,255,${alpha})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  resize();
+  init();
+  draw();
+  window.addEventListener('resize', () => { resize(); init(); });
+})();
+
+// ================================================================
+// KEYBOARD SHORTCUTS
+// ================================================================
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    closeModal('topic-modal');
+    closeModal('question-modal');
+    const ov = document.getElementById('exam-overlay');
+    if (ov) { ov.remove(); STATE.examMode = false; document.getElementById('exam-toggle').classList.remove('on'); }
+  }
+});
+
+// ================================================================
+// INIT
+// ================================================================
+renderTopics();
+renderQuestions();
+updateProgress();
+</script>
+</body>
+</html>
